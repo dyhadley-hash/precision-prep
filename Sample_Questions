@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free CCM Sample | Precision Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #00797a;
+  --teal-dark: #005f60;
+  --teal-light: #e6f4f4;
+  --teal-mid: #009b9c;
+  --gold: #c8922a;
+  --gold-light: #fdf3e3;
+  --white: #ffffff;
+  --off-white: #f8fafa;
+  --gray-100: #f0f4f4;
+  --gray-200: #dce8e8;
+  --gray-400: #8aa8a8;
+  --gray-600: #4a6666;
+  --gray-800: #1e3333;
+  --correct: #2e7d53;
+  --correct-bg: #eaf5ee;
+  --incorrect: #c0392b;
+  --incorrect-bg: #fdecea;
+  --rbnb: #1565c0;
+  --rbnb-bg: #e3f0fd;
+  --wlr: #6a1099;
+  --wlr-bg: #f3e8fd;
+  --shadow: 0 4px 24px rgba(0,121,122,0.10);
+  --shadow-lg: 0 8px 40px rgba(0,121,122,0.16);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); color: var(--gray-800); min-height: 100vh; }
+
+/* SIGN IN */
+#signin-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 60%, var(--teal-mid) 100%);
+  padding: 2rem;
+}
+.signin-card {
+  background: white;
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  text-align: center;
+}
+.signin-logo {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 2rem;
+  color: var(--teal);
+  margin-bottom: 0.25rem;
+}
+.signin-logo span { color: var(--gold); }
+.signin-tagline {
+  font-size: 0.8rem;
+  color: var(--gray-400);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.signin-label {
+  display: block;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 0.4rem;
+}
+.signin-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--gray-200);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: 'Source Sans 3', sans-serif;
+  color: var(--gray-800);
+  margin-bottom: 1.25rem;
+  transition: border-color 0.15s;
+}
+.signin-input:focus { outline: none; border-color: var(--teal); }
+.signin-btn {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--teal);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  transition: background 0.15s;
+  letter-spacing: 0.02em;
+}
+.signin-btn:hover { background: var(--teal-dark); }
+.signin-disclaimer {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  color: var(--gray-400);
+}
+.signin-welcome-anim {
+  display: none;
+  margin-bottom: 1.5rem;
+}
+.signin-welcome-anim.visible { display: block; }
+.wave { font-size: 2.5rem; animation: wave 1s ease-in-out; }
+@keyframes wave { 0%{transform:rotate(0)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-10deg)} 100%{transform:rotate(0)} }
+
+/* HEADER */
+.header {
+  background: var(--teal);
+  color: white;
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-brand { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.4rem; }
+.header-brand span { color: var(--gold); }
+.header-tagline { font-size: 0.75rem; opacity: 0.75; letter-spacing: 0.08em; text-transform: uppercase; }
+.header-right { display: flex; align-items: center; gap: 1rem; }
+.header-user { font-size: 0.85rem; opacity: 0.85; }
+.mute-btn {
+  padding: 0.35rem 0.85rem;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  color: white;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: 'Source Sans 3', sans-serif;
+}
+.mute-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* MAIN APP */
+#app { display: none; }
+
+/* LANDING */
+#landing { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
+.landing-hero { text-align: center; margin-bottom: 3rem; }
+.landing-hero h1 { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 2.8rem; color: var(--teal); line-height: 1.2; margin-bottom: 0.75rem; }
+.landing-hero p { font-size: 1.15rem; color: var(--gray-600); max-width: 560px; margin: 0 auto; }
+.landing-greeting { font-size: 1rem; color: var(--teal); font-weight: 600; margin-bottom: 0.5rem; }
+
+.mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.mode-card { background: white; border-radius: 16px; padding: 2rem 1.75rem; box-shadow: var(--shadow); border: 2px solid transparent; cursor: pointer; transition: all 0.2s ease; text-align: left; }
+.mode-card:hover { border-color: var(--teal); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.mode-icon { width: 52px; height: 52px; background: var(--teal-light); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1rem; }
+.mode-card h2 { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.3rem; color: var(--teal-dark); margin-bottom: 0.5rem; }
+.mode-card p { font-size: 0.9rem; color: var(--gray-600); line-height: 1.6; }
+.mode-badge { display: inline-block; margin-top: 1rem; padding: 0.25rem 0.75rem; background: var(--teal-light); color: var(--teal-dark); border-radius: 20px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; }
+.mode-card.sim .mode-icon { background: var(--gold-light); }
+.mode-card.sim h2 { color: var(--gold); }
+.mode-card.sim .mode-badge { background: var(--gold-light); color: var(--gold); }
+.mode-card.glossary .mode-icon { background: #f0eaff; }
+.mode-card.glossary h2 { color: var(--wlr); }
+.mode-card.glossary .mode-badge { background: #f0eaff; color: var(--wlr); }
+
+.stats-bar { background: white; border-radius: 12px; padding: 1.25rem 1.75rem; box-shadow: var(--shadow); display: flex; gap: 2.5rem; flex-wrap: wrap; }
+.stat-item { text-align: center; }
+.stat-num { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.8rem; color: var(--teal); display: block; }
+.stat-label { font-size: 0.78rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* STUDY MODE */
+#study-mode, #sim-mode, #glossary-mode { display: none; }
+.mode-container { max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem; }
+.mode-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.mode-title { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.3rem; color: var(--teal-dark); }
+.btn-back { background: none; border: 2px solid var(--gray-200); border-radius: 8px; padding: 0.4rem 1rem; font-size: 0.85rem; color: var(--gray-600); cursor: pointer; transition: all 0.15s; font-family: 'Source Sans 3', sans-serif; }
+.btn-back:hover { border-color: var(--teal); color: var(--teal); }
+
+.filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.filter-btn { padding: 0.35rem 0.85rem; border-radius: 20px; border: 2px solid var(--gray-200); background: white; font-size: 0.78rem; color: var(--gray-600); cursor: pointer; transition: all 0.15s; font-family: 'Source Sans 3', sans-serif; font-weight: 600; }
+.filter-btn:hover, .filter-btn.active { border-color: var(--teal); background: var(--teal); color: white; }
+
+.progress-wrap { margin-bottom: 1.5rem; }
+.progress-info { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--gray-400); margin-bottom: 0.4rem; }
+.progress-bar-bg { height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--teal); border-radius: 3px; transition: width 0.3s ease; }
+
+.q-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+.q-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+.q-tag { padding: 0.2rem 0.65rem; border-radius: 12px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.tag-domain { background: var(--teal-light); color: var(--teal-dark); }
+.tag-subdomain { background: var(--gray-100); color: var(--gray-600); }
+.tag-difficulty { background: var(--gold-light); color: var(--gold); }
+.tag-id { background: var(--gray-100); color: var(--gray-400); }
+
+/* TTS read button */
+.tts-read-btn {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--gray-400);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Source Sans 3', sans-serif;
+}
+.tts-read-btn:hover { border-color: var(--teal); color: var(--teal); }
+.tts-reading { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+
+.q-stem { font-size: 1.05rem; line-height: 1.7; color: var(--gray-800); margin-bottom: 1.5rem; font-weight: 400; }
+
+.answers-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+.answer-btn { width: 100%; text-align: left; padding: 1rem 1.25rem; border-radius: 12px; border: 2px solid var(--gray-200); background: white; font-size: 0.92rem; line-height: 1.5; color: var(--gray-800); cursor: pointer; transition: all 0.15s; font-family: 'Source Sans 3', sans-serif; display: flex; gap: 0.75rem; align-items: flex-start; }
+.answer-btn:hover:not(:disabled) { border-color: var(--teal-mid); background: var(--teal-light); }
+.answer-letter { font-weight: 700; color: var(--teal); min-width: 20px; font-size: 1rem; }
+.answer-btn:disabled { cursor: default; }
+.answer-btn.correct { border-color: var(--correct); background: var(--correct-bg); }
+.answer-btn.correct .answer-letter { color: var(--correct); }
+.answer-btn.incorrect { border-color: var(--incorrect); background: var(--incorrect-bg); }
+.answer-btn.incorrect .answer-letter { color: var(--incorrect); }
+.answer-btn.neutral-reveal { border-color: var(--gray-200); background: var(--gray-100); opacity: 0.7; }
+
+/* Tier indicator shown AFTER answer — subtle, informational */
+.tier-indicator {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  letter-spacing: 0.03em;
+}
+.tier-best { background: var(--correct-bg); color: var(--correct); }
+.tier-rbnb { background: var(--rbnb-bg); color: var(--rbnb); }
+.tier-wlr { background: var(--wlr-bg); color: var(--wlr); }
+.tier-cw { background: var(--incorrect-bg); color: var(--incorrect); }
+
+.rationale-panel { margin-top: 1.25rem; border-radius: 12px; overflow: hidden; border: 2px solid var(--gray-200); display: none; }
+.rationale-panel.visible { display: block; }
+.rationale-item { padding: 0.9rem 1.1rem; font-size: 0.88rem; line-height: 1.6; border-bottom: 1px solid var(--gray-200); }
+.rationale-item:last-child { border-bottom: none; }
+.rationale-item.correct-r { background: var(--correct-bg); }
+.rationale-item.incorrect-r { background: white; }
+.rationale-label { font-weight: 700; margin-right: 0.4rem; }
+
+.resource-block { margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--gray-100); border-radius: 8px; font-size: 0.8rem; color: var(--gray-600); font-style: italic; display: none; }
+.resource-block.visible { display: block; }
+
+.q-nav { display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.btn-primary { padding: 0.7rem 1.75rem; background: var(--teal); color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: background 0.15s; font-family: 'Source Sans 3', sans-serif; }
+.btn-primary:hover { background: var(--teal-dark); }
+.btn-primary:disabled { background: var(--gray-400); cursor: default; }
+.btn-secondary { padding: 0.7rem 1.75rem; background: white; color: var(--teal); border: 2px solid var(--teal); border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: 'Source Sans 3', sans-serif; }
+.btn-secondary:hover { background: var(--teal-light); }
+.btn-secondary:disabled { border-color: var(--gray-200); color: var(--gray-400); cursor: default; }
+
+.session-score { background: white; border-radius: 12px; padding: 1rem 1.5rem; box-shadow: var(--shadow); display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; align-items: center; }
+.score-item { text-align: center; }
+.score-num { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.5rem; color: var(--teal); }
+.score-num.correct-score { color: var(--correct); }
+.score-num.incorrect-score { color: var(--incorrect); }
+.score-label { font-size: 0.75rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* SIMULATION */
+.sim-header { background: var(--gray-800); color: white; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.timer-display { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 2rem; color: var(--gold); letter-spacing: 0.05em; }
+.timer-display.warning { color: #ff6b6b; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+.sim-progress-text { font-size: 0.9rem; opacity: 0.8; }
+.sim-q-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+
+.sim-results { background: white; border-radius: 16px; padding: 2.5rem; box-shadow: var(--shadow-lg); text-align: center; max-width: 600px; margin: 2rem auto; }
+.sim-results h2 { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 2rem; color: var(--teal); margin-bottom: 0.5rem; }
+.sim-score-big { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 4rem; color: var(--teal); line-height: 1; margin: 1.5rem 0 0.5rem; }
+.sim-score-label { font-size: 1rem; color: var(--gray-600); margin-bottom: 2rem; }
+.sim-results-note { background: var(--teal-light); border-radius: 10px; padding: 1rem 1.25rem; font-size: 0.88rem; color: var(--teal-dark); margin-bottom: 1.5rem; text-align: left; }
+.domain-breakdown { text-align: left; margin-bottom: 1.5rem; }
+.domain-breakdown h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-400); margin-bottom: 0.75rem; }
+.domain-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--gray-100); font-size: 0.88rem; }
+.domain-row:last-child { border-bottom: none; }
+.domain-pct { font-weight: 700; color: var(--teal); }
+
+.sim-start { max-width: 600px; margin: 2rem auto; background: white; border-radius: 16px; padding: 2.5rem; box-shadow: var(--shadow-lg); text-align: center; }
+.sim-start h2 { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 1.8rem; color: var(--gray-800); margin-bottom: 1rem; }
+.sim-rules { text-align: left; background: var(--gray-100); border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+.sim-rules li { padding: 0.35rem 0; font-size: 0.9rem; color: var(--gray-600); list-style: none; padding-left: 1.2rem; position: relative; }
+.sim-rules li::before { content: '→'; position: absolute; left: 0; color: var(--teal); }
+.sim-disclaimer { background: var(--gold-light); border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 0.82rem; color: var(--gold); font-weight: 600; margin-bottom: 1.5rem; }
+
+/* GLOSSARY */
+.glossary-search-wrap { position: relative; margin-bottom: 1.5rem; }
+.glossary-search { width: 100%; padding: 0.85rem 1rem 0.85rem 2.75rem; border-radius: 12px; border: 2px solid var(--gray-200); font-size: 1rem; font-family: 'Source Sans 3', sans-serif; color: var(--gray-800); background: white; transition: border-color 0.15s; box-shadow: var(--shadow); }
+.glossary-search:focus { outline: none; border-color: var(--teal); }
+.search-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: 1.1rem; }
+.glossary-domain-filter { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.glossary-count { font-size: 0.82rem; color: var(--gray-400); margin-bottom: 1rem; }
+.glossary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.glossary-item { background: white; border-radius: 12px; padding: 1rem 1.25rem; box-shadow: 0 2px 8px rgba(0,121,122,0.06); cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+.glossary-item:hover { border-color: var(--teal-mid); }
+.glossary-item.expanded { border-color: var(--teal); }
+.glossary-term { font-weight: 700; color: var(--teal-dark); font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; }
+.glossary-term-domain { font-size: 0.7rem; color: var(--gray-400); font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em; }
+.glossary-definition { display: none; margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.65; color: var(--gray-800); padding-top: 0.75rem; border-top: 1px solid var(--gray-200); }
+.glossary-item.expanded .glossary-definition { display: block; }
+
+.hidden { display: none !important; }
+@media (max-width: 600px) {
+  .header-tagline { display: none; }
+  .landing-hero h1 { font-size: 2rem; }
+  .q-card, .sim-q-card { padding: 1.25rem; }
+  .sim-header { padding: 0.75rem 1rem; }
+  .timer-display { font-size: 1.5rem; }
+  .signin-card { padding: 2rem 1.5rem; }
+}
+</style>
+
+<!-- Firebase SDK -->
+
+
+<style>
+#study-filters, #adaptive-indicator, .session-score .btn-secondary { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app">
+  <header class="header">
+    <div>
+      <div class="header-brand">Precision <span>Prep</span></div>
+      <div class="header-tagline">Because You Can CCM</div>
+    </div>
+    <div class="header-right">
+      <span class="header-user" id="header-user"></span>
+      <div style="display:flex;align-items:center;gap:0.25rem;">
+  <button class="mute-btn" id="audio-full" onclick="setAudioMode('full')" style="background:rgba(255,255,255,0.25);color:white;">🔊 Full</button>
+  <button class="mute-btn" id="audio-feedback" onclick="setAudioMode('feedback')" style="background:none;color:rgba(255,255,255,0.7);">💬 Feedback</button>
+  <button class="mute-btn" id="audio-silent" onclick="setAudioMode('silent')" style="background:none;color:rgba(255,255,255,0.7);">🔇 Silent</button>
+  <a href="https://www.theaicasemanager.com/pricing-plans/plans-pricing" target="_blank" rel="noopener" class="mute-btn" style="background:var(--gold);color:white;margin-left:0.5rem;text-decoration:none;display:inline-block;white-space:nowrap;">Get Access</a>
+</div>
+    </div>
+  </header>
+
+  <!-- LANDING -->
+  <div id="landing">
+    <div style="max-width:900px;margin:0 auto;padding:3rem 1.5rem;">
+      <div class="landing-hero">
+        <div class="landing-greeting">Free sample &middot; no sign-in</div>
+        <h1>Try Precision Prep</h1>
+        <p>15 scenario-based questions across all six CCM domains. Hear the question read aloud, learn from the rationale behind every answer choice, and see your domain dashboard at the end.</p>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startSample()">
+          <div class="mode-icon">&#128214;</div>
+          <h2>Start the Free Sample</h2>
+          <p>15 questions, the same experience as the full platform: instant feedback, a rationale for every choice, and your results by domain.</p>
+          <span class="mode-badge">15 Questions &middot; All 6 Domains</span>
+        </div>
+        <div class="mode-card sim" style="cursor:default;">
+          <div class="mode-icon" style="background:var(--gold-light);">&#128266;</div>
+          <h2>Choose How You Learn</h2>
+          <p>Use the buttons at the top of the page. <b>Full</b> reads each question aloud, then the coaching and rationale. <b>Feedback</b> stays quiet until you answer. <b>Silent</b> is text only.</p>
+          <span class="mode-badge">Voice &middot; Coaching &middot; Rationale</span>
+        </div>
+      </div>
+      <div id="home-domain-dashboard" style="background:white;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 4px rgba(0,42,58,0.08);">
+        <p style="color:var(--gray-400);font-size:0.85rem;text-align:center;padding:0.5rem 0;">Start the sample to see your domain performance here.</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-item"><span class="stat-num">15</span><span class="stat-label">Sample Questions</span></div>
+        <div class="stat-item"><span class="stat-num">6</span><span class="stat-label">Domains</span></div>
+        <div class="stat-item"><span class="stat-num">1,200</span><span class="stat-label">In Full Platform</span></div>
+        <div class="stat-item"><span class="stat-num">Aug '25</span><span class="stat-label">Blueprint</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY MODE -->
+  <div id="study-mode">
+    <div class="mode-container">
+      <div class="mode-topbar">
+        <div>
+          <div class="mode-title">📖 Study Mode</div>
+          <div id="adaptive-indicator" style="font-size:0.72rem;color:var(--teal);margin-top:0.2rem;display:none;">🧠 Adaptive — focusing on your weakest domains</div>
+        </div>
+        <button class="btn-back" onclick="goHome()">← Back to Sample Home</button>
+      </div>
+      <div class="session-score" style="flex-direction:column;gap:0.75rem;">
+        <div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:center;">
+          <div class="score-item"><span class="stat-num score-num" id="s-total">0</span><span class="score-label">Answered</span></div>
+          <div class="score-item"><span class="stat-num score-num correct-score" id="s-correct">0</span><span class="score-label">Correct</span></div>
+          <div class="score-item"><span class="stat-num score-num incorrect-score" id="s-incorrect">0</span><span class="score-label">Incorrect</span></div>
+          <div class="score-item"><span class="stat-num score-num" id="s-pct">—</span><span class="score-label">Score</span></div>
+          <button class="btn-secondary" style="margin-left:auto" onclick="shuffleStudy()">🔀 Shuffle</button>
+        </div>
+        <div id="domain-scorecard" style="display:none;width:100%;border-top:1px solid var(--gray-200);padding-top:0.75rem;">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);margin-bottom:0.5rem;">Domain Performance This Session</div>
+          <div id="domain-bars"></div>
+        </div>
+      </div>
+      <div class="filter-bar" id="study-filters"></div>
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="study-q-pos">Question 1</span>
+          <span id="study-q-total">of 1,200</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="study-progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="q-card" id="study-q-card">
+        <div class="q-meta" id="study-q-meta"></div>
+        <div class="q-stem" id="study-q-stem"></div>
+        <div class="answers-grid" id="study-answers"></div>
+        <div class="rationale-panel" id="study-rationale"></div>
+        <div class="resource-block" id="study-resource"></div>
+      </div>
+      <div class="q-nav">
+        <button class="btn-secondary" id="study-prev" onclick="studyNav(-1)">← Previous</button>
+        <button class="btn-primary" id="study-next" onclick="studyNav(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULATION MODE -->
+  <div id="sim-mode">
+    <div class="mode-container" id="sim-start-screen">
+      <div class="mode-topbar">
+        <div class="mode-title">⏱ Simulation Mode</div>
+        <button class="btn-back" onclick="goHome()">← Back to Sample Home</button>
+      </div>
+      <div class="sim-start">
+        <h2>Ready for Exam Conditions?</h2>
+        <p style="color:var(--gray-600);margin-bottom:1rem;">This simulation mirrors the CCM exam experience as closely as possible.</p>
+        <div class="sim-rules">
+          <ul>
+            <li>187 questions drawn proportionally from all 6 domains</li>
+            <li>3 hours 30 minutes total (210 minutes)</li>
+            <li>No rationale or feedback during the exam</li>
+            <li>Results and domain breakdown shown at the end</li>
+            <li>You may flag questions and return to them</li>
+          </ul>
+        </div>
+        <div class="sim-disclaimer">⚠️ The CCMC does not publish a cut score. This platform does not declare pass or fail. Results are for self-assessment only.</div>
+        <button class="btn-primary" style="width:100%;padding:1rem;font-size:1.05rem;" onclick="startSim()">Begin Simulation</button>
+      </div>
+    </div>
+
+    <div id="sim-active" class="hidden">
+      <div class="sim-header">
+        <div>
+          <div class="sim-progress-text">Question <span id="sim-q-num">1</span> of 180</div>
+          <div style="font-size:0.75rem;opacity:0.6;" id="sim-domain-label"></div>
+        </div>
+        <div class="timer-display" id="sim-timer">3:00:00</div>
+        <button class="btn-secondary" style="font-size:0.82rem;padding:0.4rem 0.9rem;" onclick="toggleFlag()">🚩 Flag</button>
+      </div>
+      <div class="mode-container" style="padding-top:1.5rem;">
+        <div class="sim-q-card">
+          <div class="q-meta" id="sim-q-meta"></div>
+          <div class="q-stem" id="sim-q-stem"></div>
+          <div class="answers-grid" id="sim-answers"></div>
+        </div>
+        <div class="q-nav">
+          <button class="btn-secondary" id="sim-prev" onclick="simNav(-1)">← Previous</button>
+          <div style="font-size:0.82rem;color:var(--gray-400);" id="sim-flag-indicator"></div>
+          <button class="btn-primary" id="sim-next" onclick="simNav(1)">Next →</button>
+        </div>
+        <div style="margin-top:1.5rem;text-align:center;">
+          <button class="btn-secondary" style="border-color:var(--incorrect);color:var(--incorrect);" onclick="confirmSubmit()">Submit Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sim-results-screen" class="hidden">
+      <div class="mode-container">
+        <div class="sim-results">
+          <h2>Exam Complete</h2>
+          <div class="sim-score-big" id="sim-score-pct">—</div>
+          <div class="sim-score-label" id="sim-score-label"></div>
+          <div class="sim-results-note">The CCMC does not publish a cut score for the CCM exam. This result is for self-assessment only. Use your domain breakdown below to guide further study.</div>
+          <div class="domain-breakdown">
+            <h3>Score by Domain</h3>
+            <div id="sim-domain-breakdown"></div>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="goHome()">Return to Home</button>
+          <button class="btn-secondary" style="width:100%;margin-top:0.75rem;" onclick="showSimStart()">Take Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOSSARY MODE -->
+  <div id="glossary-mode">
+    <div class="mode-container">
+      <div class="mode-topbar">
+        <div class="mode-title">📚 Glossary Review</div>
+        <button class="btn-back" onclick="goHome()">← Back to Sample Home</button>
+      </div>
+      <div class="glossary-search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="glossary-search" id="glossary-search" placeholder="Search terms or definitions..." oninput="filterGlossary()">
+      </div>
+      <div class="glossary-domain-filter" id="glossary-filters"></div>
+      <div class="glossary-count" id="glossary-count"></div>
+      <div class="glossary-list" id="glossary-list"></div>
+    </div>
+  </div>
+
+  <!-- SAMPLE RESULTS -->
+  <div id="sample-results" style="display:none;">
+    <div class="mode-container">
+      <div class="mode-topbar">
+        <div><div class="mode-title">&#127942; Your Sample Results</div></div>
+        <button class="btn-back" onclick="goHome()">&larr; Back to Sample Home</button>
+      </div>
+      <div class="q-card" style="text-align:center;">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);">You finished the free sample</div>
+        <div id="sr-score" style="font-size:2.6rem;font-weight:700;color:var(--teal);margin:0.4rem 0;"></div>
+        <div id="sr-line" style="color:var(--gray-600);font-size:0.95rem;"></div>
+      </div>
+      <div class="q-card"><div id="sr-dashboard"></div></div>
+      <div class="q-card" style="text-align:center;border:2px solid var(--gold);">
+        <h2 style="margin-bottom:0.5rem;">Ready for the other 1,185 questions?</h2>
+        <p style="color:var(--gray-600);margin-bottom:1rem;line-height:1.6;">Precision Prep gives you 1,200 scenario-based questions, a full 180-question timed simulation, 793 glossary terms, and a rationale behind every single answer choice.</p>
+        <a href="https://www.theaicasemanager.com/pricing-plans/plans-pricing" target="_blank" rel="noopener" class="btn-primary" style="display:inline-block;text-decoration:none;padding:0.8rem 1.6rem;">Get Full Access</a>
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="reviewSample()">Review my answers</button>
+          <button class="btn-secondary" onclick="startSample()">Retake the sample</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end #app -->
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const QUESTIONS_DATA = [{"id": "Q481", "domain": "Care Management", "subdomain": "Assessment", "stem": "A case manager is conducting an initial assessment on a newly enrolled client with type 2 diabetes, hypertension, and chronic kidney disease stage 3. Which assessment finding should the case manager prioritize for immediate intervention?", "answerA": "The client reports running out of insulin two full days ago and has not yet refilled the prescription, creating an urgent hyperglycemia risk.", "answerB": "The client's blood pressure averaging 148/92 over the past week, since persistent hypertension in CKD drives renal progression and needs prescriber communication.", "answerC": "The client has missed the past two scheduled nephrology appointments, and CKD stage 3 with uncontrolled diabetes requires ongoing specialist oversight to prevent decline.", "answerD": "The client states his own understanding of the recommended diabetic diet is honestly 'not very good' at the present time of assessment.", "correct": "A", "rationaleA": "Best Answer: A type 2 diabetic without insulin for 48 hours is at acute risk for hyperglycemic crisis (DKA or HHS). This is a time-sensitive clinical issue requiring immediate intervention — contacting the prescriber, arranging emergency supply, and assessing the client's current glycemic status. Acute medication gaps in insulin-dependent diabetics always take priority.", "rationaleB": "Right but Not the Best: Elevated blood pressure in the context of CKD is clinically significant — and persistent uncontrolled hypertension does accelerate renal decline and increase cardiovascular risk. The prescriber should be notified and medication adjustment discussed. However, this is a chronic management issue — the blood pressure has been averaging 148/92, not acutely spiking to a hypertensive urgency level. A client who has been without insulin for 48 hours is at acute risk for hyperglycemic crisis, a time-sensitive emergency. Acute medication access issues in insulin-dependent diabetics always take priority over chronic management concerns.", "rationaleC": "Wrong but Looks Right: Consecutive missed nephrology appointments in a client with CKD and uncontrolled diabetes represent a real coordination gap — and specialist disengagement does accelerate renal progression over time. However, this is a coordination problem that requires follow-up rather than an acute intervention priority. A client without insulin for 48 hours is at acute risk for hyperglycemic crisis — a time-sensitive emergency. Chronic care coordination gaps are addressed in the care plan; acute medication access failures require immediate intervention.", "rationaleD": "Clearly Wrong: Knowledge gaps about diabetic diet are a long-term education target, not an acute intervention priority. Education is part of the care plan but does not take precedence over acute medication issues.", "resource": "CMSA Standards of Practice for Case Management (2022), Standard: Assessment.", "difficulty": "Medium", "labelA": "[Best Answer]", "labelB": "[Right but Not the Best (RBNB)]", "labelC": "[Wrong but Looks Right (WLR)]", "labelD": "[Clearly Wrong]"}, {"id": "Q136", "domain": "Reimbursement Methods", "subdomain": "Payment Methodologies", "stem": "A hospital system has entered into a bundled payment arrangement with Medicare for hip replacement surgery. Under this model the case manager understands that:", "answerA": "A single fixed payment covers all services in the episode — hospitalization, physician services, and post-acute care — creating an incentive for the team to coordinate efficiently.", "answerB": "Each individual provider who participates in the whole hip replacement episode simply bills Medicare separately for their own services at their own usual rates.", "answerC": "The bundled payment model basically eliminates any need for case management, since the providers are already self-incentivized to coordinate all the care.", "answerD": "Post-acute care costs are included in the bundled payment, so the case manager's primary focus should be managing inpatient length of stay, where most cost variance occurs.", "correct": "A", "rationaleA": "Correct. Best Answer: Bundled payment provides a single fixed payment for a defined episode of care covering all services from hospitalization through post-acute recovery. This creates a shared financial incentive across the entire care team to coordinate efficiently and avoid unnecessary costs.", "rationaleB": "Wrong but Looks Right: Separate billing by individual providers is fee-for-service — the direct opposite of bundled payment.", "rationaleC": "Clearly Wrong: Bundled payment actually increases the importance of case management. Efficient care coordination is essential to managing total costs within the fixed payment.", "rationaleD": "Right but Not the Best: Post-acute care is correctly identified as included in the bundle — but focusing primarily on inpatient length of stay misses the key leverage point. In bundled payment models for joint replacement, post-acute care — particularly skilled nursing facility versus home health decisions — is typically the largest driver of cost variance and the primary target for case management intervention.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 2: Reimbursement Methods — Reimbursement and Payment Methodologies, Bundled Payments; CMS Bundled Payments for Care Improvement Program.", "difficulty": "Medium", "labelA": "[Best Answer]", "labelB": "[Wrong but Looks Right (WLR)]", "labelC": "[Clearly Wrong]", "labelD": "[Right but Not the Best (RBNB)]"}, {"id": "Q443", "domain": "Psychosocial Concepts and Support Systems", "subdomain": "Crisis Intervention", "stem": "A case manager conducting a routine follow-up call with a patient recently diagnosed with stage IV lung cancer hears the patient say 'I've been thinking that my family would be better off if I wasn't here anymore.' Which action should the case manager take?", "answerA": "Acknowledge his feelings with empathy, validate how difficult a stage IV diagnosis is, and arrange an urgent appointment with the oncology social worker for assessment.", "answerB": "Directly and compassionately ask the patient if he is having thoughts of suicide, assess his immediate safety, and connect him with crisis resources without any delay.", "answerC": "Notify the patient's family immediately so they can be with him during this vulnerable period, and schedule a case management follow-up call within 24 hours.", "answerD": "Simply document the concerning statement in the record and initiate a routine behavioral health referral at the next regularly scheduled patient contact.", "correct": "B", "rationaleA": "Wrong but Looks Right: Acknowledging feelings and urgently connecting the patient with an oncology social worker reflects appropriate empathy and resource utilization — and oncology social workers are highly skilled in psychosocial support for patients with terminal illness. However, arranging a future appointment — even an urgent one — without directly assessing for suicidal ideation during the current call leaves an immediate safety risk unaddressed. The statement \"my family would be better off if I wasn't here anymore\" requires direct compassionate inquiry about suicidal ideation now, before the call ends. The social worker referral is appropriate alongside immediate safety assessment — not as its substitute.", "rationaleB": "Best Answer: Directly asking about suicidal ideation does not increase risk and is the evidence-based standard when warning signs are present. Immediate safety assessment and connection to crisis resources is the correct response.", "rationaleC": "Right but Not the Best: Family presence and support during a vulnerable period is genuinely valuable — and ensuring the patient is not alone has clinical significance for safety monitoring. However, contacting the family without the patient's consent may violate privacy, and family notification does not substitute for the case manager's direct safety assessment. \"My family would be better off if I wasn't here anymore\" requires direct compassionate inquiry about suicidal ideation — the case manager must conduct that assessment before the call ends, regardless of whether family is also contacted.", "rationaleD": "Clearly Wrong: Documenting and deferring to the next contact is a dangerous non-response to a patient expressing potential suicidal ideation. Immediate action is required.", "resource": "Commission for Case Manager Certification. (2026). CCM Certification Guide. CCMC.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Best Answer]", "labelC": "[Right but Not the Best (RBNB)]", "labelD": "[Clearly Wrong]"}, {"id": "Q496", "domain": "Quality and Outcomes Evaluation and Measurements", "subdomain": "Process Improvement", "stem": "A case management department is implementing a quality improvement initiative to reduce 30-day readmission rates. Which activity best reflects the 'Plan-Do-Study-Act' (PDSA) cycle in quality improvement?", "answerA": "Distribute a new readmission reduction policy to all case managers and require compliance, since standardizing the approach immediately ensures consistent implementation from day one.", "answerB": "Simply track the monthly readmission rates over time, and then report all of those collected results within the annual department quality summary.", "answerC": "Pilot a new transitions-of-care protocol with a small group of patients, measure the results, refine the approach, and then expand it more broadly.", "answerD": "Convene a multidisciplinary committee to retrospectively review readmission cases and identify contributing factors before implementing changes, since understanding the problem must precede solutions.", "correct": "C", "rationaleA": "Right but Not the Best: Standardized policy implementation does ensure consistency — and getting the whole department aligned quickly has operational appeal. However, mandating policy compliance across the full department skips the testing and learning phases that define PDSA. Without a small-scale pilot to test whether the protocol actually works in this environment, the organization risks implementing a flawed approach at full scale. PDSA exists precisely to prevent this — Plan the change, Do a small test, Study results, Act to refine. Skipping the pilot step is the opposite of the evidence-based improvement cycle.", "rationaleB": "Clearly Wrong: Annual tracking is too infrequent for PDSA cycles, which depend on rapid measurement and iterative refinement. Monthly tracking is monitoring, not improvement.", "rationaleC": "Best Answer: PDSA is an iterative cycle: Plan a change, Do a small-scale test, Study the results, Act on what was learned to refine and expand. Piloting a new protocol with a small group, measuring outcomes, refining, and scaling is the textbook PDSA application.", "rationaleD": "Wrong but Looks Right: Retrospective case review is valuable for understanding what drives readmissions — and multidisciplinary analysis does produce richer insights than single-discipline review. However, retrospective case review is an analysis activity, not a PDSA cycle. PDSA requires testing a change — Plan, Do a small-scale test, Study the results, Act to refine and expand. Analysis of past cases informs what change to test, but it is not the test itself. PDSA begins when a specific change is piloted with a defined study population and measured outcomes.", "resource": "Institute for Healthcare Improvement (IHI), Plan-Do-Study-Act (PDSA) Worksheet.", "difficulty": "Medium", "labelA": "[Right but Not the Best (RBNB)]", "labelB": "[Clearly Wrong]", "labelC": "[Best Answer]", "labelD": "[Wrong but Looks Right (WLR)]"}, {"id": "Q194", "domain": "Rehabilitation Concepts and Strategies", "subdomain": "Types of Rehabilitation Programs", "stem": "A case manager is coordinating care for a 60-year-old patient who survived a myocardial infarction two weeks ago. The cardiologist has recommended cardiac rehabilitation. The patient tells the case manager he is afraid to exercise because he thinks physical activity caused his heart attack. The case manager's response should be to:", "answerA": "Honor his current emotional state by documenting the hesitation, schedule an education session about cardiac rehab at the next contact, and allow him time to process his fears first.", "answerB": "Temporarily withdraw the cardiac rehab referral, refer him to a counselor for his fear of exercise, and re-submit the referral once his anxiety is resolved.", "answerC": "Refer the patient immediately to a psychiatrist, since a fear of exercise after a heart attack clearly indicates a significant underlying psychological disorder.", "answerD": "Provide accurate education that supervised cardiac rehab reduces future cardiac events, correct his misconception about exercise causing the MI, and facilitate a conversation with his cardiologist.", "correct": "D", "rationaleA": "Wrong but Looks Right: Respecting the patient's emotional state and not pressuring him immediately sounds compassionate and patient-centered — and scheduling education for the next contact seems like a measured approach. However, deferring education to the next contact when a patient is operating on a dangerous misconception about a life-saving intervention introduces an unnecessary clinical delay. The case manager should provide accurate education now — in this contact — while respecting the patient's emotional experience. Waiting is not the same as being patient-centered.", "rationaleB": "Right but Not the Best: Addressing the patient's fear through counseling before proceeding with cardiac rehabilitation sounds patient-centered and sequenced appropriately. However, withdrawing the referral and creating a sequential process — counseling first, then rehabilitation — introduces an unnecessary delay to a Class I evidence-based intervention. The case manager should address the misconception directly and facilitate the clinical conversation with the cardiologist now. Counseling referral may be a useful supplement — not a prerequisite that delays evidence-based care.", "rationaleC": "Clearly Wrong: Fear of exercise after a heart attack is a normal and common response that does not indicate a psychiatric disorder. Psychiatric referral is not the appropriate first response to a correctable misconception.", "rationaleD": "Correct. Best Answer: Fear of exercise following a heart attack is common and understandable but based on a misconception the case manager must address. Supervised cardiac rehabilitation is evidence-based, specifically designed for post-MI patients, and reduces the risk of future cardiac events by approximately 25%. The case manager provides accurate education and facilitates a clinical conversation.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 5: Rehabilitation Concepts and Strategies — Medical Rehabilitation; ACC/AHA Secondary Prevention Guidelines; CMSA Standards of Practice, 2022.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Right but Not the Best (RBNB)]", "labelC": "[Clearly Wrong]", "labelD": "[Best Answer]"}, {"id": "Q135", "domain": "Ethical, Legal, and Practice Standards", "subdomain": "Standards of Practice", "stem": "A case manager working for a home health agency discovers that her employer has been billing Medicare for services that were never provided to several patients on her caseload. She has raised the concern internally twice and been told to 'stay in her lane.' The case manager's professional and legal options include:", "answerA": "Simply confront the specific patients whose records were falsified directly, and then ask each of them to file their own individual complaints about it.", "answerB": "Continue documenting her concerns internally and wait for leadership to respond, since she's already fulfilled her professional obligation by raising the issue twice now.", "answerC": "Document the fraudulent billing pattern thoroughly with supporting evidence, report it through the organizational compliance hotline as a formal written complaint, and retain copies for her own protection.", "answerD": "Report the fraudulent billing to the HHS Office of Inspector General or the CMS fraud hotline, and understand that federal whistleblower protections may apply to her report.", "correct": "D", "rationaleA": "Clearly Wrong: Contacting patients whose records were falsified without authorization is inappropriate. The appropriate reporting channel is the regulatory authority.", "rationaleB": "Wrong but Looks Right: Having raised the concern twice internally without resolution does not fulfill the professional obligation when federal fraud is ongoing and being ignored. External reporting is the appropriate next step.", "rationaleC": "Right but Not the Best: Formal documentation and reporting through internal compliance channels are appropriate first steps — but when internal reporting has already been attempted twice and dismissed, continuing to pursue only internal channels is insufficient. The case manager has a professional and legal obligation to report externally to the HHS OIG or CMS fraud hotline when internal escalation has failed to stop ongoing federal fraud.", "rationaleD": "Correct. Best Answer: Medicare billing fraud is a federal crime. When internal reporting has failed the case manager has both a professional obligation and a legal pathway to report externally to the HHS OIG or CMS fraud hotline. The False Claims Act provides whistleblower protections for individuals who report Medicare fraud in good faith.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 6: Ethical, Legal, and Practice Standards — Legal and Regulatory Requirements, Corporate Compliance; False Claims Act; HHS OIG Fraud Reporting; CCMC Code of Professional Conduct.", "difficulty": "Medium", "labelA": "[Clearly Wrong]", "labelB": "[Wrong but Looks Right (WLR)]", "labelC": "[Right but Not the Best (RBNB)]", "labelD": "[Best Answer]"}, {"id": "Q776", "domain": "Care Management", "subdomain": "Transitions of Care", "stem": "A case manager is coordinating discharge for a 74-year-old patient with heart failure who is transitioning from an acute care hospital to home with home health services. The patient lives alone, has limited English proficiency, and her daughter reports that the patient has previously been rehospitalized within 72 hours of discharge due to confusion about medication changes. Which action by the case manager BEST addresses the highest-risk element of this transition?", "answerA": "Schedule a follow-up appointment with the cardiologist within seven days of discharge and document the appointment in the discharge summary.", "answerB": "Arrange a bilingual home health nurse for a medication reconciliation visit within 24 hours of discharge, and confirm correct administration of all new and changed medications.", "answerC": "Contact the home health agency to ensure services begin on the day of discharge and that the agency has received the complete discharge orders.", "answerD": "Notify the daughter of the discharge date and instruct her to call the patient daily to ensure she is taking her medications correctly.", "correct": "B", "rationaleA": "A follow-up cardiology appointment within seven days is a recognized best practice for heart failure transitions, but it does not address the immediate and documented risk of medication confusion in the first 72 hours. The history of early rehospitalization due to this specific problem requires a more targeted and immediate intervention.", "rationaleB": "Correct. A bilingual home health nurse conducting a medication reconciliation visit within 24 hours directly targets the identified failure point — the patient has been previously rehospitalized due to medication confusion, has limited English proficiency, and lives alone. Confirming the patient can demonstrate correct administration closes the loop on the highest-risk element of this transition.", "rationaleC": "Ensuring home health services begin on discharge day and that the agency has received discharge orders is necessary coordination but does not specifically target medication reconciliation or address the language barrier. Starting services without confirming the patient can correctly manage medications does not reduce the known rehospitalization risk.", "rationaleD": "Relying on the daughter to call daily places an unsupported burden on an informal caregiver and does not constitute a professional case management intervention. Daily phone calls are not a substitute for verified medication reconciliation by a qualified clinician, and this approach does not address the language barrier.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 1: Care Management — Transitions of Care; CMSA Standards of Practice for Case Management, 2022.", "difficulty": "Hard", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Best Answer]", "labelC": "[Right but Not the Best (RBNB)]", "labelD": "[Clearly Wrong]"}, {"id": "Q499", "domain": "Reimbursement Methods", "subdomain": "Workers Compensation", "stem": "A case manager is working a workers' compensation claim for an injured worker. The treating physician has recommended a procedure that requires utilization review under the state's workers' compensation guidelines. What is the case manager's most appropriate role?", "answerA": "Submit the formal utilization review request promptly, along with all of the supporting clinical documentation the reviewer needs to make a proper determination.", "answerB": "Approve the procedure based on the treating physician's recommendation, since a qualified physician's medical-necessity determination should be supported rather than obstructed.", "answerC": "Wait for the claims adjuster to initiate the utilization review, since claims administration is the adjuster's domain and the case manager should not overstep.", "answerD": "Go ahead and schedule the recommended procedure right now, pending the utilization review approval, mainly to avoid causing any further treatment delays.", "correct": "A", "rationaleA": "Best Answer: Workers' compensation utilization review requires submission of the request with complete clinical documentation supporting medical necessity. The case manager facilitates this process by gathering documentation, submitting the request, and tracking the review timeline. This is core workers' comp case management practice.", "rationaleB": "Right but Not the Best: Supporting the treating physician's recommendation and facilitating access to medically necessary care is the correct orientation — and the physician's clinical judgment is genuinely important. However, case managers do not have authority to approve procedures under workers' compensation utilization review. That authorization authority belongs to the UR reviewer — the case manager's role is to submit the request with complete supporting documentation and advocate for the injured worker through the proper process. Approving outside that authority structure would be outside scope of practice regardless of the clinical merits.", "rationaleC": "Wrong but Looks Right: Respecting the claims adjuster's administrative role is appropriate — and the adjuster does have primary authority over workers' compensation claims management. However, passively waiting for the adjuster to initiate a process the case manager can proactively support delays the injured worker's access to care. The case manager's role is to facilitate — gathering clinical documentation and submitting the UR request proactively serves the injured worker without overstepping the adjuster's authority.", "rationaleD": "Clearly Wrong: Scheduling a procedure before UR approval risks denial of payment, leaves the provider and worker financially exposed, and is contrary to standard workers' comp protocols.", "resource": "CMSA Standards of Practice for Case Management (2022), Standard: Workers' Compensation Case Management.", "difficulty": "Medium", "labelA": "[Best Answer]", "labelB": "[Right but Not the Best (RBNB)]", "labelC": "[Wrong but Looks Right (WLR)]", "labelD": "[Clearly Wrong]"}, {"id": "Q257", "domain": "Psychosocial Concepts and Support Systems", "subdomain": "Support System Dynamics", "stem": "A case manager is conducting a home visit with a patient who has advanced Parkinson's disease. The patient's wife, who has been the sole caregiver for six months, pulls the case manager aside and whispers 'I can't do this anymore. I haven't left the house in weeks and I haven't slept more than three hours a night in months. I feel like I'm disappearing.' The case manager's most appropriate response is to:", "answerA": "Acknowledge the wife's difficult feelings, gently remind her that her husband still needs her, and then return the focus back to the patient's assessment.", "answerB": "Refer the wife to her own primary care physician for evaluation, connect her with a local caregiver support group, and document the burden concern in the care plan.", "answerC": "Conduct a formal caregiver burden assessment, explore respite options including adult day programs and in-home respite, and discuss the link between caregiver wellbeing and care quality.", "answerD": "Advise the exhausted wife that this caregiving is only temporary and that her husband's Parkinson's condition will surely soon stabilize on its own.", "correct": "C", "rationaleA": "Wrong but Looks Right: Acknowledging the wife's distress and redirecting focus to the patient dismisses a significant clinical concern. Reminding a burned-out caregiver that her husband needs her reinforces an unsustainable burden rather than addressing it. This response is both clinically insufficient and harmful.", "rationaleB": "Right but Not the Best: Referring the wife to her own physician is an appropriate and necessary component of the response — caregiver physical and emotional health directly affects patient care quality. However, a physician referral and a support group connection, while appropriate, do not constitute a formal caregiver burden assessment or address the immediate need for respite. A caregiver who has not left the house in weeks and is sleeping three hours a night needs immediate concrete relief — not a referral to a future appointment and a group meeting.", "rationaleC": "Correct. Best Answer: Caregiver burnout — six months of social isolation and severe sleep deprivation — is a clinical concern in its own right and directly impacts the quality of care the patient receives. A formal caregiver burden assessment, exploration of concrete respite options, and discussion of the relationship between caregiver wellbeing and patient outcomes is the appropriate and comprehensive response.", "rationaleD": "Clearly Wrong: Advanced Parkinson's disease does not stabilize — it is a progressive neurodegenerative condition. Providing false reassurance about the course of the disease is both inaccurate and harmful to the caregiver's ability to plan realistically for the future.", "resource": "Commission for Case Manager Certification. (2025). CCM certification guide. CCMC.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Right but Not the Best (RBNB)]", "labelC": "[Best Answer]", "labelD": "[Clearly Wrong]"}, {"id": "Q631", "domain": "Quality and Outcomes Evaluation and Measurements", "subdomain": "Six Sigma and Quality Tools", "stem": "A case management department has implemented a new protocol requiring case managers to complete a standardized transition care checklist for every patient discharged from the hospital. After three months, a quality analyst finds that 40% of checklists have at least one incomplete field, despite case managers reporting they are completing them. The department director suspects the issue is with the checklist design rather than case manager compliance. She asks the team to identify the most appropriate quality tool to test this hypothesis before redesigning the checklist. Which of the following best identifies the tool and explains why it is appropriate?", "answerA": "A run chart should track checklist completion rates over time to identify whether the 40% error rate is stable or trending before any action is taken.", "answerB": "A balanced scorecard should be used to evaluate the checklist problem alongside other departmental performance metrics so the director has full organizational context before a design change.", "answerC": "A failure mode and effects analysis (FMEA) examines each checklist element for where and why failures occur and how severe they are, separating design flaws from case manager behavior before redesign.", "answerD": "A Pareto chart should be built from the incomplete-checklist data to identify which fields are most often left blank, targeting the 20% of fields driving 80% of errors first.", "correct": "C", "rationaleA": "A run chart tracks performance over time and is useful for monitoring trends. It would tell the director whether the 40% rate is changing but would not identify why fields are being left incomplete or whether the cause is design versus behavior. It answers the wrong question for this situation.", "rationaleB": "A balanced scorecard is a strategic management tool that evaluates organizational performance across multiple domains. It is not a process analysis tool and is not appropriate for diagnosing why a specific checklist is being incompletely filled out.", "rationaleC": "Correct. Failure mode and effects analysis (FMEA) is designed to proactively identify where a process is likely to fail, why it fails, and what the consequences are. Applied to the checklist problem, FMEA would systematically examine each step in the checklist completion workflow to determine whether the failure mode is a design problem or a case manager behavior issue. This directly tests the director's hypothesis before committing to redesign.", "rationaleD": "A Pareto chart is a useful concurrent tool — identifying which specific fields are most frequently incomplete would inform redesign priorities. However, it identifies what is failing, not why it is failing. It cannot distinguish between design failure and behavioral failure, which is the hypothesis the director wants to test.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 4: Quality and Outcomes Evaluation and Measurements — Six Sigma and Quality Tools; CMSA Standards of Practice for Case Management, 2022.", "difficulty": "Hard", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Clearly Wrong]", "labelC": "[Best Answer]", "labelD": "[Right but Not the Best (RBNB)]"}, {"id": "Q212", "domain": "Rehabilitation Concepts and Strategies", "subdomain": "Functional Capacity", "stem": "A case manager is working with a 68-year-old patient who sustained a hip fracture six weeks ago and is currently in an inpatient rehabilitation facility. The patient has been making good progress in physical therapy but is now requesting discharge home, stating he misses his home and his dog. The rehabilitation team believes the patient requires two more weeks of inpatient therapy to achieve safe functional independence. The case manager's most appropriate response is to:", "answerA": "Simply honor the patient's stated request outright and coordinate his immediate discharge back home to his own house and his dog today.", "answerB": "Explore the patient's understanding of his functional prognosis and the role continued rehabilitation plays in achieving his own goal of safely returning home.", "answerC": "Contact the patient's adult family members directly, asking them to step in and override the patient's own stated discharge preference for him.", "answerD": "Document his preference for discharge, explore his understanding of the implications, and if he holds his position after discussion, support a safe discharge with home services.", "correct": "B", "rationaleA": "Wrong but Looks Right: While patient autonomy is paramount, discharging without first exploring whether the patient has adequate information to make a truly informed decision is premature. The case manager must ensure the patient understands the clinical implications before deferring to the stated preference.", "rationaleB": "Correct. Best Answer: The patient's goal — going home — is entirely consistent with the rehabilitation plan. The case manager's role is to explore whether the patient understands that continued rehabilitation is the pathway to achieving that goal. This is patient-centered advocacy, not overriding autonomy.", "rationaleC": "Clearly Wrong: Contacting family to override an adult patient's stated preference is a violation of patient autonomy and confidentiality unless the patient lacks decision-making capacity — which has not been established in this scenario.", "rationaleD": "Right but Not the Best: Exploring understanding before accepting the preference and supporting a safe discharge if the patient maintains his position after discussion reflects appropriate respect for autonomy. However, proceeding to discharge planning without first helping the patient understand that continued rehabilitation is the pathway to his own stated goal — returning home safely — misses the key clinical opportunity. The exploration must specifically connect the rehabilitation plan to the patient's own goal before moving to discharge planning.", "resource": "Commission for Case Manager Certification. (2025). CCM certification guide. CCMC.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Best Answer]", "labelC": "[Clearly Wrong]", "labelD": "[Right but Not the Best (RBNB)]"}, {"id": "Q1191", "domain": "Ethical, Legal, and Practice Standards", "subdomain": "Risk Management", "stem": "A case manager receives a subpoena for a patient's complete case management records in connection with a personal injury lawsuit. The patient is the plaintiff. Which of the following MOST accurately describes the case manager's immediate obligation?", "answerA": "Release the records right away, as a court subpoena is a legal order that requires prompt and full compliance from the whole organization.", "answerB": "Destroy the records now, as releasing them to the opposing party in the suit could seriously harm the patient's own injury case here.", "answerC": "Contact legal counsel before releasing anything — a subpoena needs review, not automatic compliance. Counsel decides validity, objections, notification, and scope. Preserve all records until directed.", "answerD": "Notify the patient and her attorney about the subpoena before releasing the records, as she has a right to know her records have been subpoenaed here.", "correct": "C", "rationaleA": "A subpoena requires a legal response — it does not require immediate automatic release. Healthcare organizations have legal rights to challenge subpoenas, seek protective orders, or negotiate the scope of a release. Acting without legal counsel in response to a subpoena creates significant organizational and professional risk.", "rationaleB": "Destroying records in response to a legal process is obstruction — a serious legal violation. Records must be preserved upon receipt of a subpoena.", "rationaleC": "Correct. Legal counsel review is the mandatory first step in response to a subpoena for health records. The legal team determines the appropriate response, which may include challenging the subpoena, seeking a protective order, notifying the patient, and determining the appropriate scope and format of any release. Immediate unilateral compliance is not the correct response.", "rationaleD": "Notifying the patient and patient's attorney may be part of the legal response — but the first step is contacting organizational legal counsel, who will advise on all notification and response obligations. Acting unilaterally without legal guidance — even to notify the patient — may not be the correct sequence.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 6: Ethical, Legal, and Practice Standards — Risk Management; CCMC Code of Professional Conduct for Case Managers (2015); CMSA Standards of Practice for Case Management, 2022.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Clearly Wrong]", "labelC": "[Best Answer]", "labelD": "[Right but Not the Best (RBNB)]"}, {"id": "Q175", "domain": "Care Management", "subdomain": "Evidence-Based Models and Tools", "stem": "A case manager is working for an organization that has implemented an AI-powered risk stratification tool that flags patients for case management outreach. The case manager notices that the tool consistently flags fewer patients from certain racial and ethnic minority groups — despite those groups having higher rates of chronic disease in the population. The case manager's professional response should be to:", "answerA": "Simply trust the AI tool completely, since it was already fully validated before implementation and its algorithmic decisions are objective by their very definition anyway.", "answerB": "Raise the concern with her supervisor and quality/compliance leadership, documenting the pattern as potential algorithmic bias that may perpetuate disparities and needs investigation before further use.", "answerC": "Manually flag patients from underrepresented groups for review case-by-case while raising the potential bias concern with her supervisor and requesting a formal review of the outputs.", "answerD": "Report the AI tool's developer directly to the state licensing authorities, since selling a biased AI product like this is clearly a legal violation.", "correct": "B", "rationaleA": "Clearly Wrong: AI tools are not inherently objective — they reflect the biases present in their training data and design. A validated tool can still produce biased outputs particularly when the training data reflects historical disparities. Trusting algorithmic outputs without critical evaluation is not appropriate professional practice.", "rationaleB": "Correct. Best Answer: AI tools used in healthcare can reflect and amplify existing biases present in training data — a well-documented problem in health AI. A case manager who observes a pattern suggesting algorithmic bias has a professional obligation to raise the concern through appropriate channels. This is both a patient advocacy issue and a quality and compliance concern requiring organizational investigation.", "rationaleC": "Right but Not the Best: Raising the concern with the supervisor while implementing a workaround for affected patients reflects both advocacy and immediate action — both appropriate. However, implementing individual manual overrides as a sustainable parallel process is not the right organizational solution. The workaround may help individual patients in the short term but does not address the systemic bias in the tool and is not scalable. The primary obligation is to escalate the concern through quality and compliance channels and advocate for a formal investigation and potential suspension of the tool — not to build a parallel manual process around it.", "rationaleD": "Wrong but Looks Right: Reporting to state licensing authorities is a significant escalation that is not the appropriate first step. Internal reporting to supervision and compliance leadership is the correct initial professional response.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 6: Ethical, Legal, and Practice Standards — Legal and Regulatory Requirements, Use of Technology; CMSA Standards of Practice, 2022.", "difficulty": "Medium", "labelA": "[Clearly Wrong]", "labelB": "[Best Answer]", "labelC": "[Right but Not the Best (RBNB)]", "labelD": "[Wrong but Looks Right (WLR)]"}, {"id": "Q491", "domain": "Reimbursement Methods", "subdomain": "Value-Based Care", "stem": "A case manager is working in an Accountable Care Organization (ACO). The ACO is participating in a Medicare Shared Savings Program (MSSP) track. Which case management activity most directly supports the ACO's financial performance under MSSP?", "answerA": "Increasing specialist referrals for high-risk beneficiaries, ensuring complex Medicare patients get appropriate specialist care that prevents costly complications and hospitalizations here.", "answerB": "Reducing avoidable hospital readmissions through intensive, well-coordinated transitions-of-care management targeting the ACO's highest-risk aligned Medicare beneficiaries directly here now.", "answerC": "Encouraging all aligned beneficiaries to seek their care primarily within the ACO's own contracted provider network going forward from now here.", "answerD": "Coordinating annual wellness visits to maximize hierarchical condition category (HCC) coding accuracy, so the benchmark reflects true patient complexity here.", "correct": "B", "rationaleA": "Wrong but Looks Right: Appropriate specialist involvement for complex Medicare patients does prevent costly complications — and ensuring high-risk beneficiaries access the right expertise is clinically sound. However, volume of specialist referrals does not on its own reduce total cost under MSSP. Appropriate referrals have clinical value; unnecessary referrals increase cost. MSSP rewards efficiency alongside quality — the question asks what most directly supports financial performance, which is avoidable readmission reduction through transitions-of-care management, not referral volume regardless of appropriateness.", "rationaleB": "Best Answer: MSSP rewards ACOs that reduce total cost of care while meeting quality benchmarks. Avoidable readmissions are one of the largest cost drivers in Medicare and a primary target for shared savings. Intensive transitions-of-care management directly reduces readmissions, lowers total cost, and improves quality metrics — the trifecta MSSP rewards.", "rationaleC": "Clearly Wrong: MSSP beneficiaries are not locked into the ACO network — they retain Medicare freedom of choice. While in-network care can support coordination, beneficiary steering is not a primary MSSP lever and raises compliance concerns.", "rationaleD": "Right but Not the Best: HCC coding accuracy does affect risk adjustment and benchmark setting — and ensuring the benchmark accurately reflects population complexity is important for fair MSSP performance evaluation. However, HCC coding optimization is a compliance and coding function, not a case management activity. More importantly, accurate risk adjustment affects how the benchmark is set, not how actual costs compare to it. Reducing avoidable readmissions directly reduces total cost of care relative to the benchmark — which is what generates shared savings. Coding optimization affects the denominator; readmission reduction affects the numerator.", "resource": "Centers for Medicare & Medicaid Services (CMS), Medicare Shared Savings Program Overview.", "difficulty": "Medium", "labelA": "[Wrong but Looks Right (WLR)]", "labelB": "[Best Answer]", "labelC": "[Clearly Wrong]", "labelD": "[Right but Not the Best (RBNB)]"}, {"id": "Q687", "domain": "Psychosocial Concepts and Support Systems", "subdomain": "Health Literacy and Language Barriers", "stem": "A case manager is working with a 58-year-old patient with limited English proficiency whose primary language is Somali. He has been diagnosed with type 2 diabetes and hypertension and has been enrolled in the disease management program for four months. During calls conducted through a telephonic interpreter, the patient consistently agrees with all recommendations but his blood pressure and blood glucose remain uncontrolled. His medication adherence appears low based on pharmacy fill data. During a comprehensive reassessment, the case manager learns through the interpreter that the patient does not understand why he needs to take medications when he feels fine, does not recognize several of the medication names, and has been sharing some of his medications with a family member who has similar symptoms. Which of the following best reflects the case manager's response?", "answerA": "Document the medication sharing as a safety concern, report the adherence issues to his physician, and explain clearly to him that sharing prescription medications is dangerous.", "answerB": "A health literacy and cultural belief gap — his agreement was social, not real. Re-engage with plain language and visuals through a trained interpreter and a Somali health worker.", "answerC": "Request that all future case management calls use a certified Somali medical interpreter rather than a general one to improve clarity and reduce ongoing communication gaps.", "answerD": "Refer him to a culturally competent Somali-language diabetes education program, and follow up with him afterward to confirm that he actually attends the sessions.", "correct": "B", "rationaleA": "Advising the patient that medication sharing is illegal and dangerous is an appropriate safety message but is neither the complete response nor the priority response. The medication sharing behavior reflects the patient's health beliefs and his attempt to help a family member — it is a cultural behavior that requires cultural and educational engagement, not a legal warning. Leading with a legal statement without addressing the underlying health literacy and belief gaps is likely to damage trust and reduce engagement.", "rationaleB": "Correct. Four months of case management without clinical improvement despite apparent engagement is a signal that the engagement has been superficial — the patient has been responding socially rather than demonstrating comprehension or behavioral change. The root causes are now clear: he does not understand the purpose of his medications, does not recognize them, and is sharing them based on a reasonable-from-his-perspective decision. The case manager must redesign the approach entirely — health literacy-appropriate communication, visual aids, cultural navigator involvement, and a care plan built around his actual beliefs and context, not the clinical agenda.", "rationaleC": "Interpreter quality is worth assessing and a certified Somali medical interpreter is preferable to a general telephonic interpreter. However, this alone does not address the health literacy gap, the health belief mismatch, or the medication sharing behavior. Better interpretation delivered through the same education-first approach will likely produce the same result.", "rationaleD": "A culturally competent diabetes education program is an appropriate resource and should be pursued. However, as a standalone referral without redesigning the case management approach, it does not address the immediate medication confusion and sharing safety issue or the health belief context that has been driving non-adherence for four months.", "resource": "CCMC Certification Guide (August 2025 Blueprint) — Domain 3: Psychosocial Concepts and Support Systems — Health Literacy and Language Barriers; Title VI of the Civil Rights Act; CMSA Standards of Practice for Case Management, 2022.", "difficulty": "Hard", "labelA": "[Clearly Wrong]", "labelB": "[Best Answer]", "labelC": "[Wrong but Looks Right (WLR)]", "labelD": "[Right but Not the Best (RBNB)]"}];
+const GLOSSARY_DATA = [];
+
+// ═══════════════════════════════════════════
+// ACCESS CODE — change this to your beta code
+// ═══════════════════════════════════════════
+const ACCESS_CODE = 'CCM2026';
+
+// ═══════════════════════════════════════════
+// SIGN IN
+// ═══════════════════════════════════════════
+let currentUser = '';
+
+const STORAGE_KEY = 'pp_sample_stats';
+function loadStats() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) { const d=JSON.parse(s); sessionScore.domains=d.domains||sessionScore.domains; sessionScore.total=d.total||0; sessionScore.correct=d.correct||0; }
+  } catch(e) {}
+}
+function saveStats() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({domains:sessionScore.domains,total:sessionScore.total,correct:sessionScore.correct})); } catch(e) {}
+}
+function clearStats() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  sessionScore={total:0,correct:0,domains:{'Care Management':{correct:0,total:0},'Reimbursement Methods':{correct:0,total:0},'Psychosocial Concepts and Support Systems':{correct:0,total:0},'Quality and Outcomes Evaluation and Measurements':{correct:0,total:0},'Rehabilitation Concepts and Strategies':{correct:0,total:0},'Ethical, Legal, and Practice Standards':{correct:0,total:0}}};
+  renderHomeDashboard();
+}
+function renderHomeDashboard() {
+  const container = document.getElementById('home-domain-dashboard');
+  if (!container) return;
+  const active = Object.entries(sessionScore.domains).filter(([,v])=>v.total>0);
+  if (active.length===0) { container.innerHTML='<p style="color:var(--gray-400);font-size:0.85rem;text-align:center;padding:1rem 0;">Start studying to see your domain performance here.</p>'; return; }
+  const sorted = active.sort(([,a],[,b])=>(b.correct/b.total)-(a.correct/a.total));
+  const ov = sessionScore.total>0?Math.round((sessionScore.correct/sessionScore.total)*100):0;
+  container.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);">Your Domain Performance</div><div style="display:flex;align-items:center;gap:1rem;"><span style="font-size:0.82rem;color:var(--gray-500);">'+sessionScore.total+' questions · '+ov+'% overall</span><button onclick="clearStats()" style="font-size:0.7rem;color:var(--gray-400);background:none;border:1px solid var(--gray-200);border-radius:4px;padding:0.2rem 0.5rem;cursor:pointer;">Reset</button></div></div>'+sorted.map(([domain,stats])=>{const pct=Math.round((stats.correct/stats.total)*100);let color,icon,label;if(pct>=80){color='var(--correct)';icon='💪';label='Strong';}else if(pct>=65){color='var(--teal)';icon='✅';label='Good';}else if(pct>=50){color='var(--gold)';icon='📈';label='Building';}else{color='var(--incorrect)';icon='🎯';label='Focus Here';}return'<div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.6rem;"><span style="font-size:0.75rem;color:var(--gray-600);min-width:90px;text-align:right;">'+(DOMAIN_SHORT[domain]||domain)+'</span><div style="flex:1;height:10px;background:var(--gray-200);border-radius:5px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:'+color+';border-radius:5px;transition:width 0.4s ease;"></div></div><span style="font-size:0.82rem;font-weight:700;color:'+color+';min-width:38px;">'+pct+'%</span><span style="font-size:0.75rem;min-width:60px;">'+icon+' '+label+'</span><span style="font-size:0.72rem;color:var(--gray-400);">'+stats.correct+'/'+stats.total+'</span></div>';}).join('');
+}
+function showAuthTab(tab) {
+  document.getElementById('form-signin').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('form-create').style.display = tab === 'create' ? 'block' : 'none';
+  document.getElementById('tab-signin').style.background = tab === 'signin' ? 'var(--teal)' : 'white';
+  document.getElementById('tab-signin').style.color = tab === 'signin' ? 'white' : 'var(--teal)';
+  document.getElementById('tab-create').style.background = tab === 'create' ? 'var(--teal)' : 'white';
+  document.getElementById('tab-create').style.color = tab === 'create' ? 'white' : 'var(--teal)';
+  document.getElementById('signin-error').style.display = 'none';
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('signin-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function launchApp(user, displayName) {
+  window.currentFirebaseUser = user;
+  document.getElementById('signin-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  showSection('landing');
+  // Load name and stats from Firebase
+  const loadAll = async () => {
+    let firstName = displayName ? displayName.split(' ')[0] : null;
+    // Try to load saved name from Firestore first
+    if (window.fbLoadName) {
+      try {
+        const savedName = await window.fbLoadName(user.uid);
+        if (savedName) firstName = savedName;
+      } catch(e) {}
+    }
+    if (!firstName || firstName.includes('@') || firstName.length < 2) {
+      firstName = user.email ? user.email.split('@')[0] : 'there';
+    }
+    candidateName = firstName;
+    // Save name back if we have it
+    if (window.fbSaveName && firstName) window.fbSaveName(user.uid, firstName).catch(() => {});
+    document.getElementById('header-user').textContent = '👤 ' + candidateName;
+    document.getElementById('landing-greeting').textContent = 'Welcome back, ' + candidateName + '!';
+    // Load stats
+    if (window.fbLoadStats) {
+      try {
+        const stats = await window.fbLoadStats(user.uid);
+        if (stats) sessionScore = stats;
+      } catch(e) {}
+    }
+    renderHomeDashboard();
+    setTimeout(() => {
+      const greetings = [
+        'Welcome to Precision Prep, ' + candidateName + '. Let us get you ready for your CCM exam. Because you can CCM!',
+        'Hello ' + candidateName + '! Welcome to Precision Prep. Your certification journey continues today. Let us get started!',
+        'Welcome, ' + candidateName + '. Precision Prep is ready when you are. Let us do this!'
+      ];
+      ttsSpeak(greetings[Math.floor(Math.random()*greetings.length)]);
+    }, 900);
+  };
+  loadAll();
+}
+
+async function firebaseSignIn() {
+  const email = document.getElementById('signin-email').value.trim();
+  const password = document.getElementById('signin-password').value.trim();
+  if (!email) { showAuthError('Please enter your email address.'); return; }
+  if (!password) { showAuthError('Please enter your password.'); return; }
+  try {
+    const result = await window.fbSignInEmail(email, password);
+    const displayName = result.user.displayName || email.split('@')[0];
+    launchApp(result.user, displayName);
+  } catch(e) {
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+      showAuthError('Invalid email or password. Please try again.');
+    } else {
+      showAuthError('Sign in failed. Please try again.');
+    }
+  }
+}
+
+async function firebaseCreateAccount() {
+  const name = document.getElementById('create-name').value.trim();
+  const email = document.getElementById('create-email').value.trim();
+  const password = document.getElementById('create-password').value.trim();
+  const accessCode = document.getElementById('create-access-code').value.trim().toUpperCase();
+  if (!name) { showAuthError('Please enter your first name.'); return; }
+  if (!email) { showAuthError('Please enter your email address.'); return; }
+  if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+  if (accessCode !== 'CCM2026') { showAuthError('Invalid access code. Please check your welcome email.'); return; }
+  try {
+    const result = await window.fbCreateAccount(email, password);
+    if (window.fbSaveName) await window.fbSaveName(result.user.uid, name.split(' ')[0]);
+    if (window.fbUpdateProfile) await window.fbUpdateProfile(result.user, name.split(' ')[0]);
+    launchApp(result.user, name);
+  } catch(e) {
+    if (e.code === 'auth/email-already-in-use') {
+      showAuthError('This email is already registered. Please sign in instead.');
+    } else {
+      showAuthError('Could not create account. Please try again.');
+    }
+  }
+}
+
+async function firebaseGoogleSignIn() {
+  try {
+    const result = await window.fbSignInGoogle();
+    const displayName = result.user.displayName || '';
+    launchApp(result.user, displayName);
+  } catch(e) {
+    if (e.code !== 'auth/popup-closed-by-user') {
+      showAuthError('Google sign in failed. Please try again.');
+    }
+  }
+}
+
+function signIn() { firebaseSignIn(); }
+
+// ═══════════════════════════════════════════
+// TEXT TO SPEECH ENGINE
+// ═══════════════════════════════════════════
+let ttsEnabled = true;
+let audioMode = 'full';
+let candidateName = '';
+
+function ttsSpeak(text, onEnd) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.92;
+  utt.pitch = 1.0;
+  utt.volume = 1.0;
+  // prefer natural English voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang === 'en-US' && v.localService) ||
+                    voices.find(v => v.lang.startsWith('en-US')) ||
+                    voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+  if (onEnd) utt.onend = onEnd;
+  if (ttsEnabled) window.speechSynthesis.speak(utt);
+}
+
+function signOut() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  // Save stats to Firebase before signing out
+  if (window.currentFirebaseUser && window.fbSaveStats) {
+    window.fbSaveStats(window.currentFirebaseUser.uid, sessionScore).catch(() => {});
+  }
+  if (window.fbSignOut) window.fbSignOut().catch(() => {});
+  candidateName = '';
+  window.currentFirebaseUser = null;
+  answeredIds = new Set();
+  sessionScore = { total:0, correct:0, domains:{
+    'Care Management':{correct:0,total:0},'Reimbursement Methods':{correct:0,total:0},
+    'Psychosocial Concepts and Support Systems':{correct:0,total:0},
+    'Quality and Outcomes Evaluation and Measurements':{correct:0,total:0},
+    'Rehabilitation Concepts and Strategies':{correct:0,total:0},
+    'Ethical, Legal, and Practice Standards':{correct:0,total:0}
+  }};
+  document.getElementById('app').style.display = 'none';
+    document.getElementById('signin-email') && (document.getElementById('signin-email').value = '');
+  document.getElementById('signin-password') && (document.getElementById('signin-password').value = '');
+}
+
+function setAudioMode(mode) {
+  audioMode = mode;
+  ttsEnabled = mode !== 'silent';
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  ['full','feedback','silent'].forEach(m => {
+    const btn = document.getElementById('audio-' + m);
+    if (btn) {
+      btn.style.background = m === mode ? 'rgba(255,255,255,0.25)' : 'none';
+      btn.style.color = m === mode ? 'white' : 'rgba(255,255,255,0.7)';
+    }
+  });
+}
+
+function ttsMute() { setAudioMode(audioMode === 'silent' ? 'full' : 'silent'); }
+
+function ttsReadQuestion(q) {
+  if (!ttsEnabled) return;
+  const cleanA = cleanAnswerText(q.answerA);
+  const cleanB = cleanAnswerText(q.answerB);
+  const cleanC = cleanAnswerText(q.answerC);
+  const cleanD = cleanAnswerText(q.answerD);
+  const text = `${q.stem}. Option A. ${cleanA}. Option B. ${cleanB}. Option C. ${cleanC}. Option D. ${cleanD}.`;
+  ttsSpeak(text);
+}
+
+function ttsReadRationale(letter, rationale, isCorrect) {
+  if (!ttsEnabled) return;
+  const intro = isCorrect ? `Correct! You selected ${letter}. ` : `You selected ${letter}. That is not correct. `;
+  ttsSpeak(intro + rationale);
+}
+
+// Load voices early
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let studyQuestions = [];
+let studyIndex = 0;
+let studyAnswered = {};
+let studyScores = { correct: 0, incorrect: 0 };
+let studyDomainFilter = 'All';
+let answeredIds = new Set();
+let sessionScore = { total:0, correct:0, domains:{
+  'Care Management':{correct:0,total:0},
+  'Reimbursement Methods':{correct:0,total:0},
+  'Psychosocial Concepts and Support Systems':{correct:0,total:0},
+  'Quality and Outcomes Evaluation and Measurements':{correct:0,total:0},
+  'Rehabilitation Concepts and Strategies':{correct:0,total:0},
+  'Ethical, Legal, and Practice Standards':{correct:0,total:0}
+}};
+
+let simQuestions = [];
+let simIndex = 0;
+let simAnswers = {};
+let simFlags = new Set();
+let simTimer = null;
+let simSecondsLeft = 180 * 60;
+
+let glossaryDomainFilter = 'All';
+
+const DOMAINS = [
+  'All',
+  'Care Management',
+  'Reimbursement Methods',
+  'Psychosocial Concepts and Support Systems',
+  'Quality and Outcomes Evaluation and Measurements',
+  'Rehabilitation Concepts and Strategies',
+  'Ethical, Legal, and Practice Standards'
+];
+const DOMAIN_SHORT = {
+  'Care Management': 'Care Mgmt',
+  'Reimbursement Methods': 'Reimbursement',
+  'Psychosocial Concepts and Support Systems': 'Psychosocial',
+  'Quality and Outcomes Evaluation and Measurements': 'Quality',
+  'Rehabilitation Concepts and Strategies': 'Rehab',
+  'Ethical, Legal, and Practice Standards': 'Ethical/Legal'
+};
+const SIM_DOMAIN_COUNTS = {
+  'Care Management': 58,
+  'Reimbursement Methods': 22,
+  'Psychosocial Concepts and Support Systems': 37,
+  'Quality and Outcomes Evaluation and Measurements': 18,
+  'Rehabilitation Concepts and Strategies': 19,
+  'Ethical, Legal, and Practice Standards': 33
+};
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showSection(id) {
+  ['landing','study-mode','sim-mode','glossary-mode'].forEach(s => {
+    document.getElementById(s).style.display = (s === id) ? 'block' : 'none';
+  });
+}
+
+function goHome() {
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  showSection('landing');
+}
+
+// ═══════════════════════════════════════════
+// STUDY MODE
+// ═══════════════════════════════════════════
+function startStudy() {
+  studyQuestions = [...QUESTIONS_DATA].sort(() => Math.random() - 0.5);
+  studyIndex = 0;
+  studyAnswered = {};
+  answeredIds = new Set();
+  studyScores = { correct: 0, incorrect: 0 };
+  studyDomainFilter = 'All';
+  buildStudyFilters();
+  updateStudyScoreDisplay();
+  renderStudyQuestion();
+  showSection('study-mode');
+  setTimeout(() => {
+    const ind = document.getElementById('adaptive-indicator');
+    if (ind) ind.style.display = 'block';
+  }, 200);
+}
+
+function buildStudyFilters() {
+  document.getElementById('study-filters').innerHTML = DOMAINS.map(d =>
+    `<button class="filter-btn${d==='All'?' active':''}" onclick="applyStudyFilter('${d}',this)">${d==='All'?'All Domains':(DOMAIN_SHORT[d]||d)}</button>`
+  ).join('');
+}
+
+function applyStudyFilter(domain, btn) {
+  studyDomainFilter = domain;
+  studyQuestions = domain === 'All'
+    ? [...QUESTIONS_DATA]
+    : QUESTIONS_DATA.filter(q => normDomain(q.domain) === normDomain(domain));
+  studyIndex = 0;
+  studyAnswered = {};
+  studyScores = { correct: 0, incorrect: 0 };
+  document.querySelectorAll('#study-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  updateStudyScoreDisplay();
+  renderStudyQuestion();
+}
+
+function shuffleStudy() {
+  studyQuestions = [...studyQuestions].sort(() => Math.random() - 0.5);
+  studyIndex = 0;
+  studyAnswered = {};
+  studyScores = { correct: 0, incorrect: 0 };
+  updateStudyScoreDisplay();
+  renderStudyQuestion();
+}
+
+function renderStudyQuestion() {
+  if (!studyQuestions.length) return;
+  const q = studyQuestions[studyIndex];
+  const answered = studyAnswered[studyIndex];
+
+  document.getElementById('study-q-meta').innerHTML = `
+    <span class="q-tag tag-id">${q.id}</span>
+    <span class="q-tag tag-domain">${q.domain}</span>
+    <span class="q-tag tag-subdomain">${q.subdomain}</span>
+  `;
+
+  document.getElementById('study-q-stem').textContent = q.stem;
+
+  const pos = studyIndex + 1;
+  const tot = studyQuestions.length;
+  document.getElementById('study-q-pos').textContent = `Question ${pos}`;
+  document.getElementById('study-q-total').textContent = `of ${tot.toLocaleString()}`;
+  document.getElementById('study-progress-fill').style.width = `${(pos/tot)*100}%`;
+
+  const letters = ['A','B','C','D'];
+  const answerTexts = [q.answerA, q.answerB, q.answerC, q.answerD];
+
+  const labelTexts = [q.labelA, q.labelB, q.labelC, q.labelD];
+  document.getElementById('study-answers').innerHTML = letters.map((l, i) => {
+    const cleanText = answerTexts[i];
+    const tier = getTierDataFromLabel(labelTexts[i]);
+    const wasCorrect = answered === q.correct;
+    let cls = '', tierBadge = '';
+    if (answered) {
+      const isChosen = l === answered;
+      const isCorrect = l === q.correct;
+      if (isChosen && isCorrect) { cls='correct'; tierBadge=`<span class="tier-indicator tier-best">${tier.label}</span>`; }
+      else if (isChosen && !isCorrect) { cls='incorrect'; tierBadge=`<span class="tier-indicator ${tier.css}">${tier.label}</span>`; }
+      else if (!wasCorrect && isCorrect) { cls='neutral-reveal'; tierBadge=`<span class="tier-indicator tier-best" style="opacity:0.8;">✓ ${tier.label}</span>`; }
+      else { cls='neutral-reveal'; }
+    }
+    return `<button class="answer-btn ${cls}" onclick="selectStudyAnswer('${l}')" ${answered?'disabled':''}>
+      <span class="answer-letter">${l}.</span>
+      <span>${cleanText}${answered?tierBadge:''}</span>
+    </button>`;
+  }).join('');
+
+  // Rationale
+  const ratPanel = document.getElementById('study-rationale');
+  const resBlock = document.getElementById('study-resource');
+  if (answered) {
+    const rationales = [q.rationaleA, q.rationaleB, q.rationaleC, q.rationaleD];
+    const wc = answered === q.correct;
+    const ai = letters.indexOf(answered);
+    const ci = letters.indexOf(q.correct);
+    let rHTML = `<div class="rationale-item ${wc?'correct-r':'incorrect-r'}">
+      <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:${wc?'var(--correct)':'var(--incorrect)'};margin-bottom:0.35rem;">
+        ${wc?'&#10003; Your Answer &mdash; Correct':'&#10007; Your Answer &mdash; '+answered}
+      </div>${rationales[ai]}</div>`;
+    if (!wc) {
+      rHTML += `<div class="rationale-item correct-r">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--correct);margin-bottom:0.35rem;">&#10003; Correct Answer &mdash; ${q.correct}</div>
+        ${rationales[ci]}</div>`;
+    }
+    ratPanel.innerHTML = rHTML;
+    ratPanel.classList.add('visible');
+    if (q.resource && q.resource.trim()) { resBlock.textContent='📖 Source: '+q.resource; resBlock.classList.add('visible'); }
+    else { resBlock.classList.remove('visible'); }
+    setTimeout(() => {
+      if (!ttsEnabled || audioMode === 'silent') return;
+      const cn = candidateName || '';
+      const g = cn ? cn+'! ' : '';
+      const c = cn ? cn+', ' : '';
+      if (wc) {
+        const msgs = ['That is correct! '+g+'Well done!','You got it! '+g+'Nice work!','Correct! '+g+'Your instincts are sharp!'];
+        const msg = msgs[Math.floor(Math.random()*msgs.length)];
+        // Full and Feedback both read rationale — Full also reads question (handled elsewhere)
+        ttsSpeak(msg+' '+rationales[ai]);
+      } else {
+        const incArr = ['Not quite, '+c+'let us look at why that was not the best choice. ','That was not it, '+c+'but that is okay. Let us understand why. '];
+        const bri = 'Now, '+c+'let us look at why the correct answer is stronger. ';
+        const im = incArr[Math.floor(Math.random()*incArr.length)];
+        ttsSpeak(im+rationales[ai], function(){ setTimeout(function(){ ttsSpeak(bri+rationales[ci]); }, 600); });
+      }
+    }, 400);
+  } else {
+    ratPanel.classList.remove('visible');
+    ratPanel.innerHTML = '';
+    resBlock.classList.remove('visible');
+    // Auto-read question only in Full mode
+    if (ttsEnabled && audioMode === 'full') setTimeout(() => ttsReadQuestion(q), 400);
+  }
+
+  document.getElementById('study-prev').disabled = studyIndex === 0;
+  document.getElementById('study-next').disabled = studyIndex === studyQuestions.length - 1;
+}
+
+function selectStudyAnswer(letter) {
+  if (studyAnswered[studyIndex]) return;
+  const q = studyQuestions[studyIndex];
+  studyAnswered[studyIndex] = letter;
+  answeredIds.add(q.id);
+  const isCorrect = letter === q.correct;
+  if (isCorrect) studyScores.correct++;
+  else studyScores.incorrect++;
+  sessionScore.total++;
+  if (isCorrect) sessionScore.correct++;
+  const dk = Object.keys(sessionScore.domains).find(d => normDomain(d) === normDomain(q.domain));
+  if (dk) { sessionScore.domains[dk].total++; if (isCorrect) sessionScore.domains[dk].correct++; }
+  try { localStorage.setItem('pp_sample_stats', JSON.stringify({domains:sessionScore.domains,total:sessionScore.total,correct:sessionScore.correct})); } catch(e) {}
+  // Save to Firebase if logged in
+  saveStatsToFirebase();
+  updateStudyScoreDisplay();
+  renderStudyQuestion();
+}
+
+function saveStatsToFirebase() {
+  if (!window.currentFirebaseUser) return;
+  const uid = window.currentFirebaseUser.uid;
+  const stats = JSON.parse(JSON.stringify(sessionScore));
+  const trysave = (attempts) => {
+    if (window.fbSaveStats) {
+      window.fbSaveStats(uid, stats).catch(e => console.log('Stats save error:', e));
+    } else if (attempts > 0) {
+      setTimeout(() => trysaw(attempts - 1), 500);
+    }
+  };
+  trysaw = tryave;
+  function tryave(attempts) {
+    if (window.fbSaveStats) {
+      window.fbSaveStats(uid, stats).catch(e => console.log('Stats save error:', e));
+    } else if (attempts > 0) {
+      setTimeout(() => tryave(attempts - 1), 500);
+    }
+  }
+  tryave(5);
+}
+
+function studyNav(dir) {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  studyIndex = Math.max(0, Math.min(studyQuestions.length - 1, studyIndex + dir));
+  renderStudyQuestion();
+}
+
+function updateStudyScoreDisplay() {
+  document.getElementById('s-total').textContent = sessionScore.total;
+  document.getElementById('s-correct').textContent = sessionScore.correct;
+  document.getElementById('s-incorrect').textContent = sessionScore.total - sessionScore.correct;
+  document.getElementById('s-pct').textContent = sessionScore.total > 0 ? Math.round((sessionScore.correct/sessionScore.total)*100)+'%' : '—';
+  const active = Object.entries(sessionScore.domains).filter(([,v]) => v.total > 0);
+  const sc = document.getElementById('domain-scorecard');
+  const bars = document.getElementById('domain-bars');
+  if (sc && bars) {
+    if (active.length === 0) { sc.style.display='none'; return; }
+    sc.style.display='block';
+    bars.innerHTML = active.sort(([,a],[,b])=>(b.correct/b.total)-(a.correct/a.total)).map(([domain,stats]) => {
+      const pct = Math.round((stats.correct/stats.total)*100);
+      let color,icon,label;
+      if(pct>=80){color='var(--correct)';icon='💪';label='Strong';}
+      else if(pct>=65){color='var(--teal)';icon='✅';label='Good';}
+      else if(pct>=50){color='var(--gold)';icon='📈';label='Building';}
+      else{color='var(--incorrect)';icon='🎯';label='Focus Here';}
+      return '<div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;"><span style="font-size:0.7rem;color:var(--gray-600);min-width:80px;text-align:right;">'+(DOMAIN_SHORT[domain]||domain)+'</span><div style="flex:1;height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:'+color+';border-radius:4px;transition:width 0.4s ease;"></div></div><span style="font-size:0.8rem;font-weight:700;color:'+color+';min-width:38px;">'+pct+'%</span><span style="font-size:0.72rem;">'+icon+' '+label+'</span></div>';
+    }).join('');
+  }
+}
+
+// ═══════════════════════════════════════════
+// SIMULATION MODE (no TTS)
+// ═══════════════════════════════════════════
+function showSimStart() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  document.getElementById('sim-start-screen').classList.remove('hidden');
+  document.getElementById('sim-active').classList.add('hidden');
+  document.getElementById('sim-results-screen').classList.add('hidden');
+  showSection('sim-mode');
+}
+
+function startSim() {
+  simQuestions = [];
+  Object.entries(SIM_DOMAIN_COUNTS).forEach(([domain, count]) => {
+    const pool = QUESTIONS_DATA.filter(q => normDomain(q.domain) === normDomain(domain))
+      .sort(() => Math.random() - 0.5);
+    simQuestions.push(...pool.slice(0, count));
+  });
+  simQuestions = simQuestions.sort(() => Math.random() - 0.5);
+  simIndex = 0; simAnswers = {}; simFlags = new Set();
+  simSecondsLeft = 180 * 60;
+  document.getElementById('sim-start-screen').classList.add('hidden');
+  document.getElementById('sim-active').classList.remove('hidden');
+  document.getElementById('sim-results-screen').classList.add('hidden');
+  startSimTimer();
+  renderSimQuestion();
+}
+
+function startSimTimer() {
+  if (simTimer) clearInterval(simTimer);
+  simTimer = setInterval(() => {
+    simSecondsLeft--;
+    updateTimerDisplay();
+    if (simSecondsLeft <= 0) { clearInterval(simTimer); showSimResults(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(simSecondsLeft / 3600);
+  const m = Math.floor((simSecondsLeft % 3600) / 60);
+  const s = simSecondsLeft % 60;
+  const el = document.getElementById('sim-timer');
+  el.textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-display' + (simSecondsLeft < 600 ? ' warning' : '');
+}
+
+function renderSimQuestion() {
+  const q = simQuestions[simIndex];
+  document.getElementById('sim-q-num').textContent = simIndex + 1;
+  document.getElementById('sim-domain-label').textContent = q.domain;
+  document.getElementById('sim-q-meta').innerHTML = `
+    <span class="q-tag tag-domain">${DOMAIN_SHORT[q.domain]||q.domain}</span>
+    <span class="q-tag tag-subdomain">${q.subdomain}</span>
+  `;
+  document.getElementById('sim-q-stem').textContent = q.stem;
+  const letters = ['A','B','C','D'];
+  const answerTexts = [q.answerA, q.answerB, q.answerC, q.answerD];
+  const selected = simAnswers[simIndex];
+  // Sim answers: NO tier labels, NO highlights
+  document.getElementById('sim-answers').innerHTML = letters.map((l, i) => {
+    const cleanText = cleanAnswerText(answerTexts[i]);
+    const isSelected = selected === l;
+    return `<button class="answer-btn"
+      style="${isSelected?'border-color:var(--teal);background:var(--teal-light);':''}"
+      onclick="selectSimAnswer('${l}')">
+      <span class="answer-letter" style="${isSelected?'color:var(--teal);':''}">${l}.</span>
+      <span>${cleanText}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('sim-prev').disabled = simIndex === 0;
+  document.getElementById('sim-next').textContent = simIndex === simQuestions.length - 1 ? 'Review →' : 'Next →';
+  document.getElementById('sim-flag-indicator').textContent = simFlags.has(simIndex) ? '🚩 Flagged' : '';
+}
+
+function selectSimAnswer(letter) {
+  simAnswers[simIndex] = letter;
+  renderSimQuestion();
+}
+
+function simNav(dir) {
+  simIndex = Math.max(0, Math.min(simQuestions.length - 1, simIndex + dir));
+  renderSimQuestion();
+}
+
+function toggleFlag() {
+  simFlags.has(simIndex) ? simFlags.delete(simIndex) : simFlags.add(simIndex);
+  renderSimQuestion();
+}
+
+function confirmSubmit() {
+  const answered = Object.keys(simAnswers).length;
+  const unanswered = simQuestions.length - answered;
+  let msg = `Submit exam?\n\nAnswered: ${answered} of ${simQuestions.length}`;
+  if (unanswered > 0) msg += `\nUnanswered: ${unanswered}`;
+  if (simFlags.size > 0) msg += `\nFlagged for review: ${simFlags.size}`;
+  if (confirm(msg)) { clearInterval(simTimer); showSimResults(); }
+}
+
+function showSimResults() {
+  clearInterval(simTimer);
+  let correct = 0;
+  const domainStats = {};
+  DOMAINS.slice(1).forEach(d => { domainStats[d] = { correct: 0, total: 0 }; });
+  simQuestions.forEach((q, i) => {
+    const nd = normDomain(q.domain);
+    const key = Object.keys(domainStats).find(d => normDomain(d) === nd) || q.domain;
+    if (!domainStats[key]) domainStats[key] = { correct: 0, total: 0 };
+    domainStats[key].total++;
+    if (simAnswers[i] === q.correct) { correct++; domainStats[key].correct++; }
+  });
+  const pct = Math.round((correct / simQuestions.length) * 100);
+  document.getElementById('sim-score-pct').textContent = pct + '%';
+  document.getElementById('sim-score-label').textContent = `${correct} correct out of ${simQuestions.length} questions`;
+  document.getElementById('sim-domain-breakdown').innerHTML =
+    Object.entries(domainStats).map(([domain, stats]) => {
+      const dp = stats.total > 0 ? Math.round((stats.correct/stats.total)*100) : 0;
+      return `<div class="domain-row"><span>${DOMAIN_SHORT[domain]||domain}</span><span class="domain-pct">${dp}% (${stats.correct}/${stats.total})</span></div>`;
+    }).join('');
+  document.getElementById('sim-active').classList.add('hidden');
+  document.getElementById('sim-results-screen').classList.remove('hidden');
+}
+
+// ═══════════════════════════════════════════
+// GLOSSARY
+// ═══════════════════════════════════════════
+function startGlossary() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  glossaryDomainFilter = 'All';
+  document.getElementById('glossary-search').value = '';
+  buildGlossaryFilters();
+  renderGlossary();
+  showSection('glossary-mode');
+}
+
+function buildGlossaryFilters() {
+  document.getElementById('glossary-filters').innerHTML = DOMAINS.map(d =>
+    `<button class="filter-btn${d==='All'?' active':''}" onclick="setGlossaryDomain('${d}',this)">${d==='All'?'All':(DOMAIN_SHORT[d]||d)}</button>`
+  ).join('');
+}
+
+function setGlossaryDomain(domain, btn) {
+  glossaryDomainFilter = domain;
+  document.querySelectorAll('#glossary-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGlossary();
+}
+
+function filterGlossary() { renderGlossary(); }
+
+function renderGlossary() {
+  const search = document.getElementById('glossary-search').value.toLowerCase().trim();
+  let items = GLOSSARY_DATA;
+  if (glossaryDomainFilter !== 'All') {
+    items = items.filter(g => normDomain(g.domain) === normDomain(glossaryDomainFilter));
+  }
+  if (search) {
+    items = items.filter(g =>
+      g.term.toLowerCase().includes(search) || g.definition.toLowerCase().includes(search)
+    );
+  }
+  document.getElementById('glossary-count').textContent =
+    `Showing ${items.length.toLocaleString()} of ${GLOSSARY_DATA.length.toLocaleString()} terms`;
+  document.getElementById('glossary-list').innerHTML = items.map(g =>
+    `<div class="glossary-item" onclick="toggleGlossaryItem(this)">
+      <div class="glossary-term">
+        <span>${g.term}</span>
+        <span class="glossary-term-domain">${DOMAIN_SHORT[g.domain]||g.domain}</span>
+      </div>
+      <div class="glossary-definition">${g.definition}</div>
+    </div>`
+  ).join('');
+}
+
+function toggleGlossaryItem(el) {
+  el.classList.toggle('expanded');
+  if (el.classList.contains('expanded') && ttsEnabled && audioMode !== 'silent') {
+    const termEl = el.querySelector('.glossary-term');
+    const defEl = el.querySelector('.glossary-definition');
+    const termText = termEl ? termEl.textContent.trim() : '';
+    const defText = defEl ? defEl.textContent.trim() : '';
+    if (termText && defText) {
+      ttsSpeak(termText + '. ' + defText);
+    } else if (defText) {
+      ttsSpeak(defText);
+    }
+  } else {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+  }
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function getTierDataFromLabel(label) {
+  if (!label) return { label: '', css: '' };
+  if (label.includes('[Best Answer]')) return { label: 'Best Answer', css: 'tier-best' };
+  if (label.includes('[Right but Not the Best')) return { label: 'Right but Not Best', css: 'tier-rbnb' };
+  if (label.includes('[Wrong but Looks Right')) return { label: 'Wrong but Looks Right', css: 'tier-wlr' };
+  if (label.includes('[Clearly Wrong]')) return { label: 'Clearly Wrong', css: 'tier-cw' };
+  return { label: '', css: '' };
+}
+
+function cleanAnswerText(text) {
+  if (!text) return '';
+  return text
+    .replace(/\[Best Answer\]\s*/g, '')
+    .replace(/\[Right but Not the Best \(RBNB\)\]\s*/g, '')
+    .replace(/\[Wrong but Looks Right \(WLR\)\]\s*/g, '')
+    .replace(/\[Clearly Wrong\]\s*/g, '');
+}
+
+function getTierData(text) {
+  if (!text) return { label: '', css: '' };
+  if (text.includes('[Best Answer]')) return { label: 'Best Answer', css: 'tier-best' };
+  if (text.includes('[Right but Not the Best')) return { label: 'Right but Not Best', css: 'tier-rbnb' };
+  if (text.includes('[Wrong but Looks Right')) return { label: 'Wrong but Looks Right', css: 'tier-wlr' };
+  if (text.includes('[Clearly Wrong]')) return { label: 'Clearly Wrong', css: 'tier-cw' };
+  return { label: '', css: '' };
+}
+
+function normDomain(d) {
+  if (!d) return '';
+  return d.replace(/,\s*/g, ', ').trim();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.getElementById('app').style.display = 'block';
+showSection('landing');
+</script>
+  <footer style="background:var(--teal-dark);color:rgba(255,255,255,0.85);text-align:center;padding:1.5rem 1rem;font-size:0.72rem;line-height:1.9;margin-top:auto;">
+    <div style="font-weight:600;color:white;font-size:0.78rem;margin-bottom:0.5rem;">Precision Prep™ | The AI Case Manager™</div>
+    <div>© 2026 The AI Case Manager™. All Rights Reserved.</div>
+    <div>"Because You Can CCM"™ is a trademark of The AI Case Manager™.</div>
+    <div style="margin-top:0.5rem;">All examination questions contained in Precision Prep™ were originally developed by The AI Case Manager™.</div>
+    <div>Glossary terms derived from CCMC approved terminology and the CCM Certification Guide.</div>
+    <div style="margin-top:0.5rem;">Free sample: 15 of the 1,200 questions in Precision Prep&trade;.</div>
+    <div style="margin-top:0.5rem;">Unauthorized reproduction or distribution of any content is strictly prohibited.</div>
+    <div style="margin-top:0.5rem;">This platform is for self-assessment purposes only. The CCMC does not publish a cut score for the CCM examination.</div>
+  </footer>
+
+<script>
+// ═══ FREE SAMPLE LAYER ═══
+function freshScore() {
+  return { total:0, correct:0, domains:{
+    'Care Management':{correct:0,total:0},
+    'Reimbursement Methods':{correct:0,total:0},
+    'Psychosocial Concepts and Support Systems':{correct:0,total:0},
+    'Quality and Outcomes Evaluation and Measurements':{correct:0,total:0},
+    'Rehabilitation Concepts and Strategies':{correct:0,total:0},
+    'Ethical, Legal, and Practice Standards':{correct:0,total:0}
+  }};
+}
+showSection = function(id) {
+  ['landing','study-mode','sim-mode','glossary-mode','sample-results'].forEach(function(s) {
+    var e = document.getElementById(s);
+    if (e) e.style.display = (s === id) ? 'block' : 'none';
+  });
+  window.scrollTo(0, 0);
+};
+var _renderStudy = renderStudyQuestion;
+renderStudyQuestion = function() {
+  _renderStudy();
+  var last = studyIndex === studyQuestions.length - 1;
+  var n = document.getElementById('study-next');
+  n.textContent = last ? 'See My Results \u2192' : 'Next \u2192';
+  n.disabled = last ? !studyAnswered[studyIndex] : false;
+  document.getElementById('study-q-total').textContent = 'of ' + studyQuestions.length;
+};
+studyNav = function(dir) {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  if (dir > 0 && studyIndex === studyQuestions.length - 1) {
+    if (studyAnswered[studyIndex]) showSampleResults();
+    return;
+  }
+  studyIndex = Math.max(0, Math.min(studyQuestions.length - 1, studyIndex + dir));
+  renderStudyQuestion();
+};
+function startSample() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  sessionScore = freshScore();
+  studyQuestions = QUESTIONS_DATA.slice();
+  studyIndex = 0;
+  studyAnswered = {};
+  answeredIds = new Set();
+  studyScores = { correct: 0, incorrect: 0 };
+  updateStudyScoreDisplay();
+  renderStudyQuestion();
+  showSection('study-mode');
+}
+function reviewSample() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  studyIndex = 0;
+  renderStudyQuestion();
+  showSection('study-mode');
+}
+function showSampleResults() {
+  var t = sessionScore.total, c = sessionScore.correct;
+  var pct = t ? Math.round(c / t * 100) : 0;
+  document.getElementById('sr-score').textContent = c + ' / ' + t + '  (' + pct + '%)';
+  document.getElementById('sr-line').textContent =
+    pct >= 80 ? 'Strong showing. The full platform will sharpen the details.' :
+    pct >= 60 ? 'A solid base. The rationales are where the points are won.' :
+                'This is exactly where the rationale-driven approach helps most.';
+  renderHomeDashboard();
+  var box = document.getElementById('sr-dashboard');
+  box.innerHTML = document.getElementById('home-domain-dashboard').innerHTML;
+  box.querySelectorAll('button').forEach(function(b) { b.remove(); });
+  showSection('sample-results');
+  if (ttsEnabled && audioMode !== 'silent') {
+    ttsSpeak('You have finished the free sample. Your domain dashboard is below. When you are ready for all twelve hundred questions, tap Get Full Access.');
+  }
+}
+</script>
+</body>
+</html>
