@@ -366,6 +366,40 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); c
     return snap.exists() && snap.data().firstName ? snap.data().firstName : null;
   };
   window.fbUpdateProfile = (user, name) => updateProfile(user, { displayName: name });
+  // TRACK-BEGIN
+  window.fbLoadTrack = async (uid) => {
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return { hist: d.hist || '', resetAt: d.resetAt || 0, baseline: d.baseline, stats: d.stats || null };
+  };
+  window.fbSyncTrack = async (uid, payload) => {
+    const ref = doc(db, 'users', uid);
+    const snap = await getDoc(ref);
+    const d = snap.exists() ? snap.data() : {};
+    const resetAt = Math.max(d.resetAt || 0, payload.resetAt || 0);
+    const seen = new Set(); const out = [];
+    const add = (s) => (s || '').split(';').forEach((e) => {
+      if (!e) return;
+      const p = e.split(','); const t = parseInt(p[3], 36);
+      if (isNaN(t) || t <= resetAt) return;
+      const k = p[0] + ',' + p[3];
+      if (seen.has(k)) return;
+      seen.add(k); out.push([t, e]);
+    });
+    add(d.hist); add(payload.hist);
+    out.sort((a, b) => a[0] - b[0]);
+    const merged = out.map((x) => x[1]).join(';');
+    const upd = { hist: merged, resetAt, trackedAt: new Date().toISOString() };
+    if (payload.baseline !== undefined && d.baseline === undefined) upd.baseline = payload.baseline;
+    await setDoc(ref, upd, { merge: true });
+    return { hist: merged, resetAt };
+  };
+  window.fbResetTrack = async (uid, resetAt) => {
+    await setDoc(doc(db, 'users', uid), { hist: '', resetAt, baseline: null, stats: null, trackedAt: new Date().toISOString() }, { merge: true });
+  };
+  // TRACK-END
+
 
   // Mark Firebase as ready
   window.firebaseReady = true;
@@ -473,6 +507,13 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); c
   </header>
 
   <!-- LANDING -->
+  <div id="progress-mode" style="display:none;">
+    <div style="max-width:760px;margin:0 auto;padding:2rem 1.5rem;">
+      <button onclick="showSection('landing');renderHomeDashboard();" style="background:none;border:1px solid var(--gray-200);border-radius:6px;padding:0.4rem 0.9rem;cursor:pointer;color:var(--teal);font-weight:600;margin-bottom:1rem;">← Back to Home</button>
+      <h1 style="font-size:1.6rem;color:var(--teal-dark,var(--teal));margin:0 0 1rem;">My Progress</h1>
+      <div id="progress-body"></div>
+    </div>
+  </div>
   <div id="landing">
     <div style="max-width:900px;margin:0 auto;padding:3rem 1.5rem;">
       <div class="landing-hero">
@@ -503,6 +544,7 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); c
       <div id="home-domain-dashboard" style="background:white;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 4px rgba(0,42,58,0.08);">
         <p style="color:var(--gray-400);font-size:0.85rem;text-align:center;padding:0.5rem 0;">Start studying to see your domain performance here.</p>
       </div>
+      <div style="text-align:center;margin:-0.5rem 0 1.25rem;"><button onclick="showProgress()" style="background:var(--teal);color:white;border:none;border-radius:8px;padding:0.6rem 1.4rem;font-size:0.9rem;font-weight:600;cursor:pointer;">📈 View my progress</button></div>
       <p style="font-size:0.72rem;color:var(--gray-600);line-height:1.5;margin-top:0.75rem;">Precision Prep is a self-study tool. Practice scores and progress are for your own self-assessment and do not predict or guarantee your result on the CCM exam. The CCMC does not publish a cut score.</p>
       <div class="stats-bar">
         <div class="stat-item"><span class="stat-num">1,200</span><span class="stat-label">Questions</span></div>
@@ -674,6 +716,8 @@ function saveStats() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({domains:sessionScore.domains,total:sessionScore.total,correct:sessionScore.correct})); } catch(e) {}
 }
 function clearStats() {
+  if (!confirm('Reset all of your progress and answer history? This clears it on every device and cannot be undone.')) return;
+  trackReset();
   try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
   sessionScore={total:0,correct:0,domains:{'Care Management':{correct:0,total:0},'Reimbursement Methods':{correct:0,total:0},'Psychosocial Concepts and Support Systems':{correct:0,total:0},'Quality and Outcomes Evaluation and Measurements':{correct:0,total:0},'Rehabilitation Concepts and Strategies':{correct:0,total:0},'Ethical, Legal, and Practice Standards':{correct:0,total:0}}};
   renderHomeDashboard();
@@ -734,26 +778,8 @@ function launchApp(user, displayName) {
     if (window.fbSaveName && firstName) window.fbSaveName(user.uid, firstName).catch(() => {});
     document.getElementById('header-user').textContent = '👤 ' + candidateName;
     document.getElementById('landing-greeting').textContent = 'Welcome back, ' + candidateName + '!';
-    // Load stats — try Firebase first, fall back to localStorage
-    let statsLoaded = false;
-    if (window.fbLoadStats) {
-      try {
-        const stats = await window.fbLoadStats(user.uid);
-        if (stats) { sessionScore = stats; statsLoaded = true; }
-      } catch(e) {}
-    }
-    if (!statsLoaded) {
-      // Fall back to localStorage
-      try {
-        const s = localStorage.getItem('pp_v2_stats');
-        if (s) {
-          const d = JSON.parse(s);
-          sessionScore.domains = d.domains || sessionScore.domains;
-          sessionScore.total = d.total || 0;
-          sessionScore.correct = d.correct || 0;
-        }
-      } catch(e) {}
-    }
+    // Load saved answer history (cloud + this device) and rebuild the dashboard from it
+    try { await trackLoad(user.uid); } catch(e) { console.log('Tracking load error:', e); }
     renderHomeDashboard();
     setTimeout(() => {
       const greetings = [
@@ -865,9 +891,10 @@ function signOut() {
   if (window.currentFirebaseUser && window.fbSaveStats) {
     window.fbSaveStats(window.currentFirebaseUser.uid, sessionScore).catch(() => {});
   }
-  if (window.fbSignOut) window.fbSignOut().catch(() => {});
+  syncNow().catch(function(){}).then(function(){ if (window.fbSignOut) return window.fbSignOut(); }).catch(function(){});
   candidateName = '';
   window.currentFirebaseUser = null;
+  trackClear();
   answeredIds = new Set();
   sessionScore = { total:0, correct:0, domains:{
     'Care Management':{correct:0,total:0},'Reimbursement Methods':{correct:0,total:0},
@@ -990,7 +1017,7 @@ function adaptiveOrder(pool) {
   var focus = pickFocusDomain();
   var buckets = {};
   pool.forEach(function(q){ var k = adaptiveKey(q.domain) || 'other'; (buckets[k] = buckets[k] || []).push(q); });
-  Object.keys(buckets).forEach(function(k){ adaptiveShuffle(buckets[k]); });
+  Object.keys(buckets).forEach(function(k){ adaptiveShuffle(buckets[k]); buckets[k].sort(function(a,b){ return seenTier(b.id) - seenTier(a.id); }); });
   var out = [];
   while (true) {
     var live = Object.keys(buckets).filter(function(k){ return buckets[k].length; });
@@ -1016,8 +1043,208 @@ function adaptiveReorder() {
   studyQuestions = head.concat(adaptiveOrder(rest));
 }
 
+// ═══════════════════════════════════════════
+// TRACKING — every answer saved with date + domain (cross-device via Firestore)
+// ═══════════════════════════════════════════
+var HIST = [];            // [{id, c, d, t}] c=1 correct, d=domain index, t=ms
+var HIST_RESET = 0;
+var TRACK_BASE = null;    // totals from before dated history began (legacy), or null
+var TRACK_BASE_KNOWN = false;
+var seenInfo = {};        // id -> {n, ok}  ok = result of the most recent attempt
+var histTimer = null, histSyncing = false, histPending = false;
+
+function trackUid() { return window.currentFirebaseUser ? window.currentFirebaseUser.uid : 'anon'; }
+function trackDomainKeys() { return Object.keys(sessionScore.domains); }
+function trackDomIdx(d) { var ks = trackDomainKeys(); for (var i = 0; i < ks.length; i++) { if (normDomain(ks[i]) === normDomain(d)) return i; } return -1; }
+function histPack(arr) { return arr.map(function(e){ return e.id + ',' + e.c + ',' + e.d + ',' + e.t.toString(36); }).join(';'); }
+function histUnpack(s) {
+  var out = [];
+  (s || '').split(';').forEach(function(x){
+    if (!x) return; var p = x.split(',');
+    var t = parseInt(p[3], 36); if (!p[0] || isNaN(t)) return;
+    out.push({ id: p[0], c: p[1] === '1' ? 1 : 0, d: parseInt(p[2], 10), t: t });
+  });
+  return out;
+}
+function histMerge(strs, resetAt) {
+  var seen = {}, out = [];
+  strs.forEach(function(s){ histUnpack(s).forEach(function(e){
+    var k = e.id + ',' + e.t; if (e.t <= resetAt || seen[k]) return; seen[k] = 1; out.push(e);
+  }); });
+  out.sort(function(a,b){ return a.t - b.t; });
+  return out;
+}
+function rebuildSeen() {
+  seenInfo = {};
+  HIST.forEach(function(e){ var s = seenInfo[e.id] || (seenInfo[e.id] = { n: 0, ok: true }); s.n++; s.ok = !!e.c; });
+}
+function seenTier(id) { var s = seenInfo[id]; return !s ? 0 : (s.ok ? 2 : 1); }  // 0 unseen, 1 missed last time, 2 answered right
+function missedCount() { var n = 0; for (var k in seenInfo) { if (!seenInfo[k].ok) n++; } return n; }
+function updateMissedBtn() { var b = document.getElementById('missed-btn'); if (b) b.textContent = '🔁 Review missed (' + missedCount() + ')'; }
+
+function saveLocalTrack() {
+  try { localStorage.setItem('pp_track_' + trackUid(), JSON.stringify({ h: histPack(HIST), r: HIST_RESET, b: TRACK_BASE, bk: TRACK_BASE_KNOWN })); } catch(e) {}
+}
+function computeScore() {
+  var ks = trackDomainKeys(), s = { total: 0, correct: 0, domains: {} };
+  ks.forEach(function(k){ s.domains[k] = { correct: 0, total: 0 }; });
+  if (TRACK_BASE && TRACK_BASE.domains) {
+    s.total = TRACK_BASE.total || 0; s.correct = TRACK_BASE.correct || 0;
+    ks.forEach(function(k){ var b = TRACK_BASE.domains[k]; if (b) { s.domains[k].correct = b.correct || 0; s.domains[k].total = b.total || 0; } });
+  }
+  HIST.forEach(function(e){
+    s.total++; if (e.c) s.correct++;
+    var k = ks[e.d]; if (e.d >= 0 && k) { s.domains[k].total++; if (e.c) s.domains[k].correct++; }
+  });
+  return s;
+}
+async function trackLoad(uid) {
+  var local = null, remote = null, remoteOk = false;
+  try { local = JSON.parse(localStorage.getItem('pp_track_' + uid) || 'null'); } catch(e) {}
+  if (window.fbLoadTrack) { try { remote = await window.fbLoadTrack(uid); remoteOk = true; } catch(e) {} }
+  HIST_RESET = Math.max(local ? (local.r || 0) : 0, remote ? (remote.resetAt || 0) : 0);
+  HIST = histMerge([remote ? remote.hist : '', local ? local.h : ''], HIST_RESET);
+  if (remote && remote.baseline !== undefined) { TRACK_BASE = remote.baseline; TRACK_BASE_KNOWN = true; }
+  else if (remote) { TRACK_BASE = remote.hist ? null : (remote.stats || null); TRACK_BASE_KNOWN = true; }
+  else if (remoteOk) { TRACK_BASE = null; TRACK_BASE_KNOWN = true; }
+  else if (local && local.bk) { TRACK_BASE = local.b; TRACK_BASE_KNOWN = true; }
+  else {
+    TRACK_BASE_KNOWN = false; TRACK_BASE = null;
+    try { var s = localStorage.getItem('pp_v2_stats'); if (s && !HIST.length) { TRACK_BASE = JSON.parse(s); } } catch(e) {}
+  }
+  sessionScore = computeScore();
+  rebuildSeen();
+  saveLocalTrack();
+  // anything this device has that the cloud lacks gets sent up
+  var rh = remote ? remote.hist : '';
+  if (remoteOk && histPack(HIST) !== rh) scheduleSync(800);
+}
+function trackRecord(q, ok) {
+  var e = { id: q.id, c: ok ? 1 : 0, d: trackDomIdx(q.domain), t: Date.now() };
+  if (HIST.length && e.t <= HIST[HIST.length - 1].t) e.t = HIST[HIST.length - 1].t + 1;
+  HIST.push(e);
+  var s = seenInfo[q.id] || (seenInfo[q.id] = { n: 0, ok: true }); s.n++; s.ok = !!ok;
+  saveLocalTrack(); updateMissedBtn(); scheduleSync(4000);
+}
+function scheduleSync(ms) { clearTimeout(histTimer); histTimer = setTimeout(syncNow, ms || 4000); }
+async function syncNow() {
+  clearTimeout(histTimer);
+  if (!window.currentFirebaseUser || !window.fbSyncTrack) return;
+  if (histSyncing) { histPending = true; return; }
+  histSyncing = true;
+  var uid = trackUid();
+  var payload = { hist: histPack(HIST), resetAt: HIST_RESET, baseline: TRACK_BASE_KNOWN ? TRACK_BASE : undefined };
+  try {
+    var r = await window.fbSyncTrack(uid, payload);
+    if (r && trackUid() === uid) {
+      HIST_RESET = Math.max(HIST_RESET, r.resetAt || 0);
+      HIST = histMerge([r.hist, histPack(HIST)], HIST_RESET);
+      rebuildSeen(); saveLocalTrack(); updateMissedBtn();
+    }
+  } catch(e) { console.log('Tracking sync error:', e); }
+  histSyncing = false;
+  if (histPending) { histPending = false; scheduleSync(1500); }
+}
+function trackReset() {
+  clearTimeout(histTimer);
+  HIST = []; HIST_RESET = Date.now(); TRACK_BASE = null; TRACK_BASE_KNOWN = true; seenInfo = {};
+  saveLocalTrack(); updateMissedBtn();
+  if (window.currentFirebaseUser && window.fbResetTrack) { window.fbResetTrack(trackUid(), HIST_RESET).catch(function(){}); }
+}
+function trackClear() { HIST = []; HIST_RESET = 0; TRACK_BASE = null; TRACK_BASE_KNOWN = false; seenInfo = {}; }
+document.addEventListener('visibilitychange', function(){ if (document.hidden) syncNow(); });
+window.addEventListener('pagehide', function(){ syncNow(); });
+
+function applyMissedFilter(btn) {
+  var pool = QUESTIONS_DATA.filter(function(q){ return seenTier(q.id) === 1; });
+  if (!pool.length) { alert('No missed questions to review yet. Questions you miss will be collected here.'); return; }
+  studyDomainFilter = 'Missed';
+  studyQuestions = adaptiveShuffle(pool.slice());
+  studyIndex = 0; studyAnswered = {}; studyScores = { correct: 0, incorrect: 0 };
+  document.querySelectorAll('#study-filters .filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  updateStudyScoreDisplay(); renderStudyQuestion();
+}
+
+// ═══════════════════════════════════════════
+// MY PROGRESS
+// ═══════════════════════════════════════════
+function dayNum(t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 864e5); }
+function pctOf(c, n) { return n ? Math.round(100 * c / n) : null; }
+function barColor(p) { return p >= 80 ? 'var(--correct)' : p >= 65 ? 'var(--teal)' : p >= 50 ? 'var(--gold)' : 'var(--incorrect)'; }
+function showProgress() { renderProgress(); showSection('progress-mode'); window.scrollTo(0, 0); }
+function renderProgress() {
+  var body = document.getElementById('progress-body'); if (!body) return;
+  var card = 'background:white;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,42,58,0.08);';
+  var h3 = 'font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray-400);margin-bottom:0.9rem;';
+  var html = '';
+  var ov = sessionScore.total ? Math.round(100 * sessionScore.correct / sessionScore.total) : 0;
+  var seenN = Object.keys(seenInfo).length;
+  var tile = function(n, l){ return '<div style="flex:1;min-width:110px;text-align:center;"><div style="font-size:1.6rem;font-weight:800;color:var(--teal);">' + n + '</div><div style="font-size:0.72rem;color:var(--gray-500);">' + l + '</div></div>'; };
+  html += '<div style="' + card + 'display:flex;gap:1rem;flex-wrap:wrap;">' + tile(sessionScore.total.toLocaleString(), 'Questions answered') + tile(sessionScore.total ? ov + '%' : '—', 'Overall accuracy') + tile(seenN.toLocaleString(), 'Different questions seen') + tile(missedCount(), 'Missed, ready to review') + '</div>';
+
+  var H = HIST;
+  var t0 = H.length ? H[0].t : 0, tL = H.length ? H[H.length - 1].t : 0;
+  var d0 = H.length ? dayNum(t0) : 0, spanDays = H.length ? dayNum(tL) - d0 : 0;
+  var weekly = spanDays > 14;
+  // ---- cumulative line ----
+  var buckets = {}, order = [];
+  H.forEach(function(e){
+    var b = weekly ? Math.floor((dayNum(e.t) - d0) / 7) : (dayNum(e.t) - d0);
+    if (!buckets[b]) { buckets[b] = { n: 0, c: 0 }; order.push(b); }
+    buckets[b].n++; buckets[b].c += e.c;
+  });
+  var pts = [], cn = 0, cc = 0;
+  order.forEach(function(b){ cn += buckets[b].n; cc += buckets[b].c; pts.push({ b: b, cum: 100 * cc / cn, per: 100 * buckets[b].c / buckets[b].n, n: buckets[b].n }); });
+  html += '<div style="' + card + '"><div style="' + h3 + '">Your score over time</div>';
+  if (pts.length < 2) {
+    html += '<p style="color:var(--gray-500);font-size:0.9rem;line-height:1.6;margin:0;">Your progress line builds from the questions you answer from here on. Practice on two or more days and your line appears here.</p>';
+  } else {
+    var W = 640, Ht = 230, L = 42, R = 16, T = 14, B = 34, pw = W - L - R, ph = Ht - T - B;
+    var maxB = pts[pts.length - 1].b || 1;
+    var X = function(b){ return L + (maxB ? pw * b / maxB : 0); }, Y = function(v){ return T + ph * (1 - v / 100); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" style="width:100%;height:auto;display:block;" role="img" aria-label="Cumulative score over time">';
+    [0, 25, 50, 75, 100].forEach(function(g){ svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" style="stroke:var(--gray-200);stroke-width:1;"/><text x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" style="font-size:11px;fill:var(--gray-400);">' + g + '%</text>'; });
+    svg += '<polyline fill="none" style="stroke:var(--gray-400);stroke-width:1.5;stroke-dasharray:3 4;opacity:0.8;" points="' + pts.map(function(p){ return X(p.b).toFixed(1) + ',' + Y(p.per).toFixed(1); }).join(' ') + '"/>';
+    svg += '<polyline fill="none" style="stroke:var(--teal);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;" points="' + pts.map(function(p){ return X(p.b).toFixed(1) + ',' + Y(p.cum).toFixed(1); }).join(' ') + '"/>';
+    var step = Math.ceil(pts.length / 8);
+    pts.forEach(function(p, i){
+      svg += '<circle cx="' + X(p.b).toFixed(1) + '" cy="' + Y(p.cum).toFixed(1) + '" r="4" style="fill:var(--teal);"/>';
+      if (i % step === 0 || i === pts.length - 1) svg += '<text x="' + X(p.b).toFixed(1) + '" y="' + (Ht - 12) + '" text-anchor="middle" style="font-size:11px;fill:var(--gray-500);">' + (weekly ? 'Wk ' : 'Day ') + (p.b + 1) + '</text>';
+    });
+    var last = pts[pts.length - 1];
+    svg += '<text x="' + (X(last.b) - 4).toFixed(1) + '" y="' + (Y(last.cum) - 10).toFixed(1) + '" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--teal);">' + Math.round(last.cum) + '%</text></svg>';
+    html += svg + '<div style="display:flex;gap:1.25rem;font-size:0.75rem;color:var(--gray-500);margin-top:0.4rem;flex-wrap:wrap;"><span><b style="color:var(--teal);">━</b> Your overall score so far</span><span><b style="color:var(--gray-400);">┅</b> That ' + (weekly ? 'week' : 'day') + ' on its own</span></div>';
+  }
+  html += '</div>';
+
+  // ---- week 1 vs now by domain ----
+  var keys = trackDomainKeys();
+  html += '<div style="' + card + '"><div style="' + h3 + '">Week 1 compared to now, by domain</div>';
+  if (!H.length || (dayNum(tL) - d0) < 8) {
+    html += '<p style="color:var(--gray-500);font-size:0.9rem;line-height:1.6;margin:0;">After your first full week of practice, you will see where you started next to where you are now, domain by domain.</p>';
+  } else {
+    var w1End = t0 + 7 * 864e5, nowStart = Math.max(w1End, tL - 7 * 864e5);
+    var tally = function(pred){ var r = keys.map(function(){ return { n: 0, c: 0 }; }); H.forEach(function(e){ if (e.d >= 0 && pred(e)) { r[e.d].n++; r[e.d].c += e.c; } }); return r; };
+    var A = tally(function(e){ return e.t < w1End; }), N = tally(function(e){ return e.t > nowStart; });
+    var row = function(label, a, b){
+      var cell = function(tag, x, colored){
+        var p = x.n >= 3 ? pctOf(x.c, x.n) : null;
+        return '<div style="display:flex;align-items:center;gap:0.6rem;margin:0.15rem 0;"><span style="font-size:0.7rem;color:var(--gray-400);min-width:52px;">' + tag + '</span><div style="flex:1;height:9px;background:var(--gray-200);border-radius:5px;overflow:hidden;"><div style="width:' + (p || 0) + '%;height:100%;border-radius:5px;background:' + (colored && p !== null ? barColor(p) : 'var(--gray-400)') + ';"></div></div><span style="font-size:0.8rem;font-weight:700;min-width:38px;color:' + (colored && p !== null ? barColor(p) : 'var(--gray-500)') + ';">' + (p === null ? '—' : p + '%') + '</span></div>';
+      };
+      return '<div style="margin-bottom:0.95rem;"><div style="font-size:0.8rem;font-weight:600;color:var(--gray-600);margin-bottom:0.2rem;">' + label + '</div>' + cell('Week 1', a, false) + cell('Now', b, true) + '</div>';
+    };
+    keys.forEach(function(k, i){ html += row(DOMAIN_SHORT[k] || k, A[i], N[i]); });
+    html += '<p style="font-size:0.72rem;color:var(--gray-400);margin:0.25rem 0 0;">Week 1 is your first seven days. Now is your most recent seven days. A dash means too few answers in that window to show a fair percentage.</p>';
+  }
+  html += '</div>';
+  html += '<p style="font-size:0.72rem;color:var(--gray-600);line-height:1.5;margin:0.25rem 0 1rem;">Precision Prep is a self-study tool. Practice scores and progress are for your own self-assessment and do not predict or guarantee your result on the CCM exam. The CCMC does not publish a cut score.</p>';
+  body.innerHTML = html;
+}
+
+
 function showSection(id) {
-  ['landing','study-mode','sim-mode','glossary-mode'].forEach(s => {
+  ['landing','study-mode','sim-mode','glossary-mode','progress-mode'].forEach(s => {
     document.getElementById(s).style.display = (s === id) ? 'block' : 'none';
   });
 }
@@ -1051,14 +1278,14 @@ function startStudy() {
 function buildStudyFilters() {
   document.getElementById('study-filters').innerHTML = DOMAINS.map(d =>
     `<button class="filter-btn${d==='All'?' active':''}" onclick="applyStudyFilter('${d}',this)">${d==='All'?'All Domains':(DOMAIN_SHORT[d]||d)}</button>`
-  ).join('');
+  ).join('') + `<button class="filter-btn" id="missed-btn" onclick="applyMissedFilter(this)">🔁 Review missed (${missedCount()})</button>`;
 }
 
 function applyStudyFilter(domain, btn) {
   studyDomainFilter = domain;
   studyQuestions = domain === 'All'
-    ? [...QUESTIONS_DATA]
-    : QUESTIONS_DATA.filter(q => normDomain(q.domain) === normDomain(domain));
+    ? adaptiveOrder([...QUESTIONS_DATA])
+    : adaptiveShuffle(QUESTIONS_DATA.filter(q => normDomain(q.domain) === normDomain(domain))).sort((a,b) => seenTier(a.id) - seenTier(b.id));
   studyIndex = 0;
   studyAnswered = {};
   studyScores = { correct: 0, incorrect: 0 };
@@ -1183,6 +1410,7 @@ function selectStudyAnswer(letter) {
   if (dk) { sessionScore.domains[dk].total++; if (isCorrect) sessionScore.domains[dk].correct++; }
   try { localStorage.setItem('pp_v2_stats', JSON.stringify({domains:sessionScore.domains,total:sessionScore.total,correct:sessionScore.correct})); } catch(e) {}
   // Save to Firebase if logged in
+  trackRecord(q, isCorrect);
   saveStatsToFirebase();
   adaptiveReorder();
   updateStudyScoreDisplay();
