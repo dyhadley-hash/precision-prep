@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Precision Prep — Admin</title>
+<style>
+:root{--teal:#007a78;--teal-dark:#005e5c;--gold:#c8922a;--g100:#f4f7f7;--g200:#dfe7e7;--g400:#8a9a9a;--g600:#4a5a5a;--ok:#2e7d4f;--bad:#c0392b;}
+*{box-sizing:border-box}body{margin:0;font-family:'Source Sans 3','Segoe UI',Arial,sans-serif;background:var(--g100);color:#1f2d2d}
+header{background:var(--teal);color:#fff;padding:0.8rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem}
+header h1{font-size:1.15rem;margin:0}header small{opacity:.8}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:8px;padding:0.5rem 1rem;font-weight:600}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--g200)}
+.wrap{max-width:1250px;margin:0 auto;padding:1.25rem}
+.card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 1px 4px rgba(0,42,58,.08);margin-bottom:1.25rem}
+#login{max-width:380px;margin:3rem auto}
+#login input{width:100%;padding:0.6rem;margin:0.35rem 0 0.8rem;border:1px solid var(--g200);border-radius:8px;font:inherit}
+.tiles{display:flex;gap:1rem;flex-wrap:wrap}.tile{flex:1;min-width:130px;text-align:center}
+.tile b{display:block;font-size:1.7rem;color:var(--teal)}.tile span{font-size:.75rem;color:var(--g600)}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+.tools input{padding:.5rem .7rem;border:1px solid var(--g200);border-radius:8px;font:inherit;min-width:220px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:.5rem .6rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(--g200)}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--g400);cursor:pointer;user-select:none}
+th.sorted{color:var(--teal)}
+td.num,th.num{text-align:right}
+.pct{font-weight:700}
+.err{color:var(--bad);margin:.4rem 0}.muted{color:var(--g400);font-size:.8rem}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>Precision Prep — Admin</h1><div><small id="who"></small> <button class="btn ghost hidden" id="out" onclick="doSignOut()">Sign out</button></div></header>
+
+<div id="login" class="card">
+  <h2 style="margin-top:0">Admin sign-in</h2>
+  <label>Email<input id="em" type="email" autocomplete="username"></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()"></label>
+  <button class="btn" onclick="doSignIn()">Sign in</button>
+  <button class="btn ghost" onclick="doGoogle()">Sign in with Google</button>
+  <div id="loginerr" class="err"></div>
+  <p class="muted">Only approved administrators can view this page.</p>
+</div>
+
+<div id="main" class="wrap hidden">
+  <div class="card"><div class="tiles" id="tiles"></div></div>
+  <div class="card">
+    <div class="tools">
+      <input id="q" placeholder="Search name or email" oninput="render()">
+      <button class="btn ghost" onclick="load()">↻ Refresh</button>
+      <button class="btn ghost" onclick="exportCsv()">⬇ Export CSV</button>
+      <span class="muted" id="stamp"></span>
+    </div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+    <p class="muted" style="margin-bottom:0">Accuracy is from the student's saved answers in Study Mode. Students who haven't signed in since the admin update show a blank email until their next visit. A dash means no answers yet in that domain.</p>
+  </div>
+  <div id="loaderr" class="err"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  const firebaseConfig = {
+    apiKey: "AIzaSyAVclHtakxwU7RS6awcxX5-SsAFx0rWw50",
+    authDomain: "precision-prep-3b9b0.firebaseapp.com",
+    projectId: "precision-prep-3b9b0",
+    storageBucket: "precision-prep-3b9b0.firebasestorage.app",
+    messagingSenderId: "1065761187992",
+    appId: "1:1065761187992:web:acb8f76b8739e1344dc8ed"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app), db = getFirestore(app);
+  const DOMS = ['Care Management','Reimbursement Methods','Psychosocial Concepts and Support Systems','Quality and Outcomes Evaluation and Measurements','Rehabilitation Concepts and Strategies','Ethical, Legal, and Practice Standards'];
+  const SHORT = ['Care Mgmt','Reimb','Psychosocial','Quality','Rehab','Ethical/Legal'];
+  let ROWS = [], sortKey = 'last', sortDir = -1;
+
+  window.doSignIn = async () => { try { document.getElementById('loginerr').textContent=''; await signInWithEmailAndPassword(auth, document.getElementById('em').value.trim(), document.getElementById('pw').value); } catch(e){ document.getElementById('loginerr').textContent='Sign-in failed. Check your email and password.'; } };
+  window.doGoogle = async () => { try { document.getElementById('loginerr').textContent=''; await signInWithPopup(auth, new GoogleAuthProvider()); } catch(e){ document.getElementById('loginerr').textContent='Google sign-in failed.'; } };
+  window.doSignOut = () => signOut(auth);
+  onAuthStateChanged(auth, (u) => {
+    document.getElementById('login').classList.toggle('hidden', !!u);
+    document.getElementById('main').classList.toggle('hidden', !u);
+    document.getElementById('out').classList.toggle('hidden', !u);
+    document.getElementById('who').textContent = u ? u.email : '';
+    if (u) load();
+  });
+
+  function unpack(s){ const o=[]; (s||'').split(';').forEach(x=>{ if(!x) return; const p=x.split(','); const t=parseInt(p[3],36); if(!isNaN(t)) o.push({id:p[0],c:p[1]==='1'?1:0,d:parseInt(p[2],10),t}); }); return o; }
+  function summarize(id, d){
+    const H = unpack(d.hist), base = d.baseline || (!H.length ? d.stats : null) || null;
+    const dom = DOMS.map(()=>({c:0,n:0})); let total=0, correct=0;
+    if (base && base.domains) { total = base.total||0; correct = base.correct||0; DOMS.forEach((k,i)=>{ const b=base.domains[k]; if(b){ dom[i].c=b.correct||0; dom[i].n=b.total||0; } }); }
+    const days = new Set(); let lastHist = 0;
+    H.forEach(e=>{ total++; correct+=e.c; if(e.d>=0&&dom[e.d]){ dom[e.d].n++; dom[e.d].c+=e.c; } days.add(new Date(e.t).toDateString()); if(e.t>lastHist) lastHist=e.t; });
+    const times = [lastHist, Date.parse(d.trackedAt||'')||0, Date.parse(d.updatedAt||'')||0, Date.parse(d.lastLoginAt||'')||0];
+    return { id, name: d.firstName||'', email: d.email||'', total, correct, acc: total?Math.round(100*correct/total):null,
+      dom: dom.map(x=>x.n?Math.round(100*x.c/x.n):null), domN: dom.map(x=>x.n), days: days.size, last: Math.max.apply(null,times), joined: Date.parse(d.createdAt||'')||0 };
+  }
+  window.load = async () => {
+    const err = document.getElementById('loaderr'); err.textContent='';
+    try {
+      const snap = await getDocs(collection(db,'users'));
+      ROWS = []; snap.forEach(doc => ROWS.push(summarize(doc.id, doc.data())));
+      document.getElementById('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString();
+      render();
+    } catch(e) {
+      ROWS = []; render();
+      err.textContent = (e && /permission/i.test(String(e.code||e.message))) ? 'This account is not approved to view student data. Sign in with an administrator account.' : 'Could not load student data. Try Refresh.';
+    }
+  };
+  const fmt = (t) => t ? new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : '—';
+  const ago = (t) => { if(!t) return '—'; const d=Math.floor((Date.now()-t)/864e5); return d<=0?'Today':d===1?'Yesterday':d+' days ago'; };
+  const col = (p) => p===null?'var(--g400)':p>=80?'var(--ok)':p>=65?'var(--teal)':p>=50?'var(--gold)':'var(--bad)';
+  const cols = [['name','Student'],['email','Email'],['total','Answered','num'],['acc','Accuracy','num']].concat(SHORT.map((s,i)=>['d'+i,s,'num'])).concat([['days','Days studied','num'],['last','Last active'],['joined','Joined']]);
+  window.sortBy = (k) => { if (sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=(k==='name'||k==='email')?1:-1; } render(); };
+  const val = (r,k) => k[0]==='d'&&k.length<=2 ? (r.dom[+k.slice(1)]) : r[k];
+  window.render = () => {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    let rows = ROWS.filter(r => !q || (r.name+' '+r.email).toLowerCase().includes(q));
+    rows.sort((a,b)=>{ let x=val(a,sortKey), y=val(b,sortKey); if(x===null||x===undefined||x==='') x=(typeof y==='string')?'':-1; if(y===null||y===undefined||y==='') y=(typeof x==='string')?'':-1; return (x>y?1:x<y?-1:0)*sortDir; });
+    const week = Date.now()-7*864e5, withAns = ROWS.filter(r=>r.total>0);
+    const tot = ROWS.reduce((s,r)=>s+r.total,0), cor = ROWS.reduce((s,r)=>s+r.correct,0);
+    const tile=(n,l)=>'<div class="tile"><b>'+n+'</b><span>'+l+'</span></div>';
+    document.getElementById('tiles').innerHTML = tile(ROWS.length,'Student accounts')+tile(ROWS.filter(r=>r.last>week).length,'Active in the last 7 days')+tile(withAns.length,'Have answered questions')+tile(tot.toLocaleString(),'Questions answered')+tile(tot?Math.round(100*cor/tot)+'%':'—','Overall accuracy');
+    const tbl = document.getElementById('tbl');
+    tbl.innerHTML = '<thead><tr>'+cols.map(c=>'<th class="'+(c[2]||'')+(sortKey===c[0]?' sorted':'')+'" onclick="sortBy(\''+c[0]+'\')">'+c[1]+(sortKey===c[0]?(sortDir>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+
+      (rows.length?rows.map(r=>'<tr><td>'+esc(r.name||'—')+'</td><td>'+esc(r.email||'—')+'</td><td class="num">'+r.total.toLocaleString()+'</td><td class="num pct" style="color:'+col(r.acc)+'">'+(r.acc===null?'—':r.acc+'%')+'</td>'+r.dom.map((p,i)=>'<td class="num pct" style="color:'+col(p)+'" title="'+r.domN[i]+' answered">'+(p===null?'—':p+'%')+'</td>').join('')+'<td class="num">'+r.days+'</td><td title="'+fmt(r.last)+'">'+ago(r.last)+'</td><td>'+fmt(r.joined)+'</td></tr>').join(''):'<tr><td colspan="'+cols.length+'" class="muted">No students to show.</td></tr>')+'</tbody>';
+    window.__rows = rows;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  window.exportCsv = () => {
+    const head = ['Student','Email','Answered','Accuracy %'].concat(SHORT.map(s=>s+' %')).concat(['Days studied','Last active','Joined']);
+    const lines = [head].concat((window.__rows||[]).map(r=>[r.name,r.email,r.total,r.acc===null?'':r.acc].concat(r.dom.map(p=>p===null?'':p)).concat([r.days,r.last?new Date(r.last).toISOString().slice(0,10):'',r.joined?new Date(r.joined).toISOString().slice(0,10):''])));
+    const csv = lines.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='precision-prep-students.csv'; a.click();
+  };
+</script>
+</body>
+</html>

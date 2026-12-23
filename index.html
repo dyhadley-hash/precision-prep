@@ -363,6 +363,9 @@ body { font-family: 'Source Sans 3', sans-serif; background: var(--off-white); c
     const snap = await getDoc(doc(db, 'users', uid));
     return snap.exists() ? snap.data().stats : null;
   };
+  window.fbSaveEmail = async (user) => {
+    await setDoc(doc(db, 'users', user.uid), { email: user.email || '', createdAt: (user.metadata && user.metadata.creationTime) || null, lastLoginAt: new Date().toISOString() }, { merge: true });
+  };
   window.fbSaveName = async (uid, firstName) => {
     await setDoc(doc(db, 'users', uid), { firstName }, { merge: true });
   };
@@ -781,6 +784,7 @@ function launchApp(user, displayName) {
     candidateName = firstName;
     // Save name to Firestore so we never ask again
     if (window.fbSaveName && firstName) window.fbSaveName(user.uid, firstName).catch(() => {});
+    if (window.fbSaveEmail && user.email) window.fbSaveEmail(user).catch(() => {});
     document.getElementById('header-user').textContent = '👤 ' + candidateName;
     document.getElementById('landing-greeting').textContent = 'Welcome back, ' + candidateName + '!';
     // Load saved answer history (cloud + this device) and rebuild the dashboard from it
